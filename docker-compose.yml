@@ -36,10 +36,14 @@ services:
       PORT: 3000
     volumes:
       - uploads:/app/uploads
+    # Dokploy routes your domain to the container's internal port 3000 via its
+    # built-in Traefik proxy (set the domain's port to 3000 in the UI).
+    # The host publish below is only for direct IP testing. It must NOT be 3000,
+    # because Dokploy's own dashboard already uses host port 3000.
+    expose:
+      - "3000"
     ports:
-      # Dokploy maps your domain to this container port.
-      # Locally you can reach the site at http://localhost:3000
-      - "3000:3000"
+      - "8080:3000"
 
 volumes:
   pgdata:

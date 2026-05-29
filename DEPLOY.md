@@ -110,5 +110,5 @@ Or run the whole stack the same way Dokploy will:
 ```bash
 cp .env.example .env   # edit values
 docker compose up --build
-# → http://localhost:3000
+# → http://localhost:8080   (host port 8080 maps to the container's 3000)
 ```
