@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <!-- Background -->
+  <rect width="240" height="240" fill="#ffffff" rx="8"/>
+
+  <!-- === TOP-LEFT FINDER PATTERN === -->
+  <rect x="16" y="16" width="64" height="64" rx="6" fill="#1a1209"/>
+  <rect x="24" y="24" width="48" height="48" rx="3" fill="#ffffff"/>
+  <rect x="32" y="32" width="32" height="32" rx="2" fill="#1a1209"/>
+
+  <!-- === TOP-RIGHT FINDER PATTERN === -->
+  <rect x="160" y="16" width="64" height="64" rx="6" fill="#1a1209"/>
+  <rect x="168" y="24" width="48" height="48" rx="3" fill="#ffffff"/>
+  <rect x="176" y="32" width="32" height="32" rx="2" fill="#1a1209"/>
+
+  <!-- === BOTTOM-LEFT FINDER PATTERN === -->
+  <rect x="16" y="160" width="64" height="64" rx="6" fill="#1a1209"/>
+  <rect x="24" y="168" width="48" height="48" rx="3" fill="#ffffff"/>
+  <rect x="32" y="176" width="32" height="32" rx="2" fill="#1a1209"/>
+
+  <!-- === TIMING PATTERN (horizontal) === -->
+  <rect x="96" y="96"  width="8" height="8" fill="#1a1209"/>
+  <rect x="112" y="96" width="8" height="8" fill="#1a1209"/>
+  <rect x="128" y="96" width="8" height="8" fill="#1a1209"/>
+  <rect x="144" y="96" width="8" height="8" fill="#1a1209"/>
+
+  <!-- === SIMULATED DATA MODULES (scattered dots) === -->
+  <!-- Column 1 right of top-left block -->
+  <rect x="96"  y="16"  width="8" height="8" fill="#1a1209"/>
+  <rect x="112" y="16"  width="8" height="8" fill="#1a1209"/>
+  <rect x="128" y="16"  width="8" height="8" fill="#1a1209"/>
+  <rect x="144" y="16"  width="8" height="8" fill="#1a1209"/>
+  <rect x="96"  y="32"  width="8" height="8" fill="#1a1209"/>
+  <rect x="128" y="32"  width="8" height="8" fill="#1a1209"/>
+  <rect x="96"  y="48"  width="8" height="8" fill="#1a1209"/>
+  <rect x="112" y="48"  width="8" height="8" fill="#1a1209"/>
+  <rect x="144" y="48"  width="8" height="8" fill="#1a1209"/>
+  <rect x="96"  y="64"  width="8" height="8" fill="#1a1209"/>
+  <rect x="128" y="64"  width="8" height="8" fill="#1a1209"/>
+
+  <!-- Left column below top-left block -->
+  <rect x="16"  y="96"  width="8" height="8" fill="#1a1209"/>
+  <rect x="32"  y="96"  width="8" height="8" fill="#1a1209"/>
+  <rect x="48"  y="96"  width="8" height="8" fill="#1a1209"/>
+  <rect x="64"  y="96"  width="8" height="8" fill="#1a1209"/>
+  <rect x="16"  y="112" width="8" height="8" fill="#1a1209"/>
+  <rect x="48"  y="112" width="8" height="8" fill="#1a1209"/>
+  <rect x="64"  y="112" width="8" height="8" fill="#1a1209"/>
+  <rect x="16"  y="128" width="8" height="8" fill="#1a1209"/>
+  <rect x="32"  y="128" width="8" height="8" fill="#1a1209"/>
+  <rect x="64"  y="128" width="8" height="8" fill="#1a1209"/>
+  <rect x="16"  y="144" width="8" height="8" fill="#1a1209"/>
+  <rect x="48"  y="144" width="8" height="8" fill="#1a1209"/>
+
+  <!-- Right data area -->
+  <rect x="160" y="96"  width="8" height="8" fill="#1a1209"/>
+  <rect x="176" y="96"  width="8" height="8" fill="#1a1209"/>
+  <rect x="208" y="96"  width="8" height="8" fill="#1a1209"/>
+  <rect x="160" y="112" width="8" height="8" fill="#1a1209"/>
+  <rect x="192" y="112" width="8" height="8" fill="#1a1209"/>
+  <rect x="208" y="112" width="8" height="8" fill="#1a1209"/>
+  <rect x="176" y="128" width="8" height="8" fill="#1a1209"/>
+  <rect x="192" y="128" width="8" height="8" fill="#1a1209"/>
+  <rect x="160" y="144" width="8" height="8" fill="#1a1209"/>
+  <rect x="208" y="144" width="8" height="8" fill="#1a1209"/>
+
+  <!-- Bottom-right data area -->
+  <rect x="112" y="160" width="8" height="8" fill="#1a1209"/>
+  <rect x="128" y="160" width="8" height="8" fill="#1a1209"/>
+  <rect x="144" y="160" width="8" height="8" fill="#1a1209"/>
+  <rect x="160" y="160" width="8" height="8" fill="#1a1209"/>
+  <rect x="112" y="176" width="8" height="8" fill="#1a1209"/>
+  <rect x="144" y="176" width="8" height="8" fill="#1a1209"/>
+  <rect x="192" y="176" width="8" height="8" fill="#1a1209"/>
+  <rect x="112" y="192" width="8" height="8" fill="#1a1209"/>
+  <rect x="128" y="192" width="8" height="8" fill="#1a1209"/>
+  <rect x="160" y="192" width="8" height="8" fill="#1a1209"/>
+  <rect x="192" y="192" width="8" height="8" fill="#1a1209"/>
+  <rect x="128" y="208" width="8" height="8" fill="#1a1209"/>
+  <rect x="144" y="208" width="8" height="8" fill="#1a1209"/>
+  <rect x="176" y="208" width="8" height="8" fill="#1a1209"/>
+  <rect x="208" y="208" width="8" height="8" fill="#1a1209"/>
+
+  <!-- === CENTRE LOGO / BRAND MARK === -->
+  <rect x="96" y="112" width="48" height="48" rx="6" fill="#e65c00"/>
+  <text x="120" y="143" text-anchor="middle"
+        font-family="Arial, sans-serif" font-weight="900"
+        font-size="20" fill="#ffffff">JRJ</text>
+
+  <!-- === CAPTION === -->
+  <text x="120" y="232" text-anchor="middle"
+        font-family="Arial, sans-serif" font-size="9" fill="#8a7060"
+        letter-spacing="0.5">Replace with real QR code</text>
+</svg>

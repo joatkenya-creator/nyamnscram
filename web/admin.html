@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nyam &amp; Scram — Admin</title>
+  <meta name="robots" content="noindex, nofollow"/>
+  <link rel="icon" type="image/jpeg" href="assets/images/logo.jpeg"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        colors: { primary:'#D4AF37', 'primary-dark':'#B8962E', 'island-green':'#1a5c1a' },
+        fontFamily: { display: ['Space Grotesk', 'sans-serif'] }
+      } }
+    }
+  </script>
+  <style>
+    body { font-family: 'Space Grotesk', sans-serif; }
+    .nav-active { background: rgba(212,175,55,0.15); color: #D4AF37; font-weight: 600; }
+    input[type="time"]::-webkit-calendar-picker-indicator,
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+  </style>
+</head>
+<body class="bg-[#0b150c] text-slate-100 min-h-screen">
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
+  <div class="w-full max-w-md">
+    <div class="bg-[#0d1a0e] border border-[#1e3b1e] rounded-2xl p-8">
+      <div class="flex items-center gap-3 mb-8">
+        <img src="assets/images/logo.jpeg" alt="Nyam & Scram" class="h-14 w-14 rounded-full object-cover border-2 border-primary/40 flex-shrink-0"/>
+        <div>
+          <div class="text-white text-xl font-bold">Nyam &amp; Scram</div>
+          <div class="text-primary text-xs font-semibold tracking-widest uppercase">Admin Dashboard</div>
+        </div>
+      </div>
+      <form id="login-form" class="flex flex-col gap-4">
+        <div>
+          <label class="text-slate-400 text-xs mb-1.5 block uppercase tracking-wider">Password</label>
+          <input id="login-password" type="password" required autocomplete="current-password"
+                 class="w-full bg-[#111f12] border border-[#1e3b1e] rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-primary transition-colors"/>
+        </div>
+        <p id="login-error" class="text-red-400 text-sm hidden"></p>
+        <button type="submit" id="login-btn"
+                class="w-full py-3 rounded-xl bg-primary hover:bg-primary-dark text-black font-bold text-sm transition-colors mt-2">Sign In</button>
+      </form>
+    </div>
+    <p class="text-center text-slate-600 text-xs mt-6">Nyam &amp; Scram &mdash; Admin only</p>
+  </div>
+</div>
+
+<!-- ══════════════ DASHBOARD ══════════════ -->
+<div id="dashboard" class="hidden">
+  <aside class="fixed top-0 left-0 h-full w-60 border-r border-[#1e3b1e] flex flex-col z-40" style="background:#070f08;">
+    <div class="px-5 py-6 border-b border-[#1e3b1e]">
+      <div class="flex items-center gap-3">
+        <img src="assets/images/logo.jpeg" alt="Nyam & Scram" class="h-10 w-10 rounded-full object-cover border border-primary/40 flex-shrink-0"/>
+        <div class="leading-tight">
+          <div class="text-white font-bold text-sm">Nyam &amp; Scram</div>
+          <div class="text-primary text-[10px] font-bold tracking-widest uppercase">Admin</div>
+        </div>
+      </div>
+    </div>
+    <nav class="flex-1 px-3 py-4 flex flex-col gap-0.5 overflow-y-auto" id="nav"></nav>
+    <div class="px-3 py-4 border-t border-[#1e3b1e]">
+      <button onclick="logout()" class="flex items-center gap-2 px-3 py-2 rounded-xl text-slate-400 hover:text-red-400 hover:bg-red-400/10 text-sm transition-colors w-full">
+        <span class="material-symbols-outlined text-[18px]">logout</span> Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <main class="ml-60 min-h-screen flex flex-col">
+    <div class="sticky top-0 z-30 bg-[#0b150c]/95 backdrop-blur border-b border-[#1e3b1e] px-8 py-4 flex items-center justify-between">
+      <div>
+        <h1 id="page-title" class="text-xl font-black text-white">Orders</h1>
+        <p id="page-subtitle" class="text-slate-500 text-xs mt-0.5">Incoming orders from the website</p>
+      </div>
+      <button id="add-btn" onclick="openAddModal()" class="hidden items-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-black font-bold text-sm transition-colors">
+        <span class="material-symbols-outlined text-[18px]">add</span><span id="add-label">Add</span>
+      </button>
+    </div>
+    <div class="flex-1 p-8" id="content"></div>
+  </main>
+</div>
+
+<!-- ══════════════ MODAL ══════════════ -->
+<div id="modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" onclick="closeModal()"></div>
+  <div class="relative bg-[#0d1a0e] border border-[#1e3b1e] rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-[#1e3b1e] sticky top-0 bg-[#0d1a0e] z-10">
+      <h3 id="modal-title" class="text-white font-bold">Add</h3>
+      <button onclick="closeModal()" class="text-slate-500 hover:text-white transition-colors"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div id="modal-body" class="p-6"></div>
+  </div>
+</div>
+
+<div id="toast" class="hidden fixed bottom-6 right-6 z-[999] px-5 py-3 rounded-xl text-white text-sm font-semibold shadow-2xl"></div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+//  API CLIENT
+// ════════════════════════════════════════════════════════════
+const API = '/api';
+let TOKEN = localStorage.getItem('ns_admin_token') || '';
+let allCategories = [];
+
+async function api(method, path, body, isForm) {
+  const headers = {};
+  if (TOKEN) headers['Authorization'] = 'Bearer ' + TOKEN;
+  const opts = { method, headers };
+  if (isForm) { opts.body = body; }
+  else if (body !== undefined) { headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+  const r = await fetch(API + path, opts);
+  if (r.status === 401) { logout(); throw new Error('Session expired — please sign in again.'); }
+  const ct = r.headers.get('content-type') || '';
+  const data = ct.includes('json') ? await r.json() : null;
+  if (!r.ok) throw new Error((data && data.error) || 'Request failed');
+  return data;
+}
+
+async function uploadFile(file) {
+  const fd = new FormData();
+  fd.append('file', file);
+  const data = await api('POST', '/admin/x/upload', fd, true);
+  return data.url;
+}
+
+// ════════════════════════════════════════════════════════════
+//  AUTH
+// ════════════════════════════════════════════════════════════
+document.getElementById('login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const errEl = document.getElementById('login-error');
+  errEl.classList.add('hidden');
+  try {
+    const { token } = await api('POST', '/admin/login', { password: document.getElementById('login-password').value });
+    TOKEN = token;
+    localStorage.setItem('ns_admin_token', token);
+    enterDashboard();
+  } catch (err) {
+    errEl.textContent = err.message || 'Incorrect password.';
+    errEl.classList.remove('hidden');
+  }
+});
+
+function logout() {
+  TOKEN = '';
+  localStorage.removeItem('ns_admin_token');
+  document.getElementById('dashboard').classList.add('hidden');
+  document.getElementById('login-screen').classList.remove('hidden');
+}
+
+function enterDashboard() {
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('dashboard').classList.remove('hidden');
+  renderNav();
+  showSection('orders');
+}
+
+// auto-resume session
+if (TOKEN) enterDashboard();
+
+// ════════════════════════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════════════════════════
+const SECTIONS = [
+  { id:'orders',       title:'Orders',         sub:'Incoming orders from the website',    icon:'receipt_long' },
+  { id:'bookings',     title:'Bookings',       sub:'Catering & event requests',           icon:'event' },
+  { id:'specials',     title:'Daily Specials', sub:'Highlight limited-time deals',        icon:'star',            add:'Add Special' },
+  { id:'menu',         title:'Menu Items',     sub:'Add, edit and manage your menu',      icon:'restaurant_menu', add:'Add Item' },
+  { id:'categories',   title:'Categories',     sub:'Organise your menu into sections',    icon:'category',        add:'Add Category' },
+  { id:'products',     title:'Shop',           sub:'Merch & pantry products',             icon:'storefront',      add:'Add Product' },
+  { id:'testimonials', title:'Testimonials',   sub:'Feedback from Nyamers',               icon:'reviews',         add:'Add Review' },
+  { id:'announcement', title:'Announcement',   sub:'Message shown at the top of the site',icon:'campaign' },
+  { id:'hours',        title:'Opening Hours',  sub:'Set your trading hours per day',      icon:'schedule' },
+  { id:'zones',        title:'Delivery Zones', sub:'Manage areas and delivery fees',      icon:'delivery_dining', add:'Add Zone' },
+  { id:'gallery',      title:'Gallery',        sub:'Photos shown in the gallery strip',   icon:'photo_library' },
+  { id:'settings',     title:'Settings',       sub:'Contact and brand details',           icon:'settings' },
+];
+let currentSection = 'orders';
+
+function renderNav() {
+  document.getElementById('nav').innerHTML = SECTIONS.map(s => `
+    <button onclick="showSection('${s.id}')" data-s="${s.id}"
+      class="nav-btn text-slate-400 hover:text-white hover:bg-white/5 flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm transition-colors w-full">
+      <span class="material-symbols-outlined text-[18px]">${s.icon}</span> ${s.title}
+    </button>`).join('');
+}
+
+function showSection(id) {
+  currentSection = id;
+  const s = SECTIONS.find(x => x.id === id);
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('nav-active', b.dataset.s === id));
+  document.getElementById('page-title').textContent = s.title;
+  document.getElementById('page-subtitle').textContent = s.sub;
+  const addBtn = document.getElementById('add-btn');
+  addBtn.classList.toggle('hidden', !s.add);
+  addBtn.classList.toggle('flex', !!s.add);
+  document.getElementById('add-label').textContent = s.add || '';
+  document.getElementById('content').innerHTML = '<p class="text-slate-600">Loading…</p>';
+  LOADERS[id]();
+}
+
+function openAddModal() {
+  const fn = { menu:openMenuModal, categories:openCatModal, specials:openSpecialModal,
+               zones:openZoneModal, products:openProductModal, testimonials:openTestimonialModal }[currentSection];
+  if (fn) fn();
+}
+
+// ════════════════════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════════════════════
+function escHtml(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function money(n){ return 'J$' + Number(n||0).toLocaleString(); }
+function fmtDate(s){ if(!s) return ''; const d = new Date(s); return d.toLocaleString('en-JM', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }); }
+function card(inner){ return `<div class="bg-[#0d1a0e] rounded-2xl border border-[#1e3b1e] overflow-hidden">${inner}</div>`; }
+
+function applyFieldStyles() {
+  document.querySelectorAll('.field-label').forEach(el => el.className = 'text-slate-400 text-xs mb-1.5 block uppercase tracking-wider');
+  document.querySelectorAll('.field-input').forEach(el => el.className += ' w-full bg-[#111f12] border border-[#1e3b1e] rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-primary transition-colors');
+  document.querySelectorAll('.file-input').forEach(el => el.className = 'w-full bg-[#111f12] border border-[#1e3b1e] rounded-xl px-4 py-3 text-slate-500 text-sm cursor-pointer file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-primary file:text-black file:text-xs file:font-bold');
+}
+function toggle(id, label, checked, color){
+  const colors = { green:'peer-checked:bg-green-500', yellow:'peer-checked:bg-yellow-500', red:'peer-checked:bg-red-500' };
+  return `<label class="flex items-center gap-3 cursor-pointer">
+    <div class="relative"><input type="checkbox" id="${id}" ${checked?'checked':''} class="sr-only peer"/>
+      <div class="w-10 h-5 bg-[#1e3b1e] ${colors[color]||colors.green} rounded-full transition-colors"></div>
+      <div class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-5 shadow"></div>
+    </div><span class="text-slate-300 text-sm">${label}</span></label>`;
+}
+function openModal(){ document.getElementById('modal').classList.remove('hidden'); document.body.style.overflow='hidden'; }
+function closeModal(){ document.getElementById('modal').classList.add('hidden'); document.body.style.overflow=''; }
+function toast(msg, color='green'){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `fixed bottom-6 right-6 z-[999] px-5 py-3 rounded-xl text-white text-sm font-semibold shadow-2xl ${color==='green'?'bg-green-600':'bg-red-600'}`;
+  el.classList.remove('hidden');
+  clearTimeout(el._t); el._t = setTimeout(()=>el.classList.add('hidden'), 3000);
+}
+
+// ════════════════════════════════════════════════════════════
+//  ORDERS
+// ════════════════════════════════════════════════════════════
+const ORDER_STATUSES = ['new','preparing','ready','completed','cancelled'];
+async function loadOrders() {
+  let orders;
+  try { orders = await api('GET', '/admin/x/orders'); } catch(e){ return; }
+  const el = document.getElementById('content');
+  if (!orders.length) { el.innerHTML = card('<p class="px-5 py-10 text-center text-slate-600">No orders yet.</p>'); return; }
+  el.innerHTML = orders.map(o => {
+    const items = (o.items||[]).map(i => `${escHtml(i.name)} ×${i.qty}`).join(', ');
+    const opts = ORDER_STATUSES.map(s => `<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('');
+    const badge = { new:'bg-yellow-900/40 text-yellow-400', preparing:'bg-blue-900/40 text-blue-300', ready:'bg-purple-900/40 text-purple-300', completed:'bg-green-900/40 text-green-400', cancelled:'bg-red-900/30 text-red-400' }[o.status] || '';
+    return `<div class="bg-[#0d1a0e] rounded-2xl border border-[#1e3b1e] p-5 mb-4">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-black tracking-wider" style="color:#d4af37">${escHtml(o.ref||'')}</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badge}">${o.status}</span>
+          </div>
+          <p class="text-slate-500 text-xs mt-1">${fmtDate(o.created_at)}</p>
+        </div>
+        <select onchange="updateOrderStatus('${o.id}', this.value)" class="bg-[#111f12] border border-[#1e3b1e] rounded-lg px-3 py-1.5 text-white text-xs focus:outline-none focus:border-primary">${opts}</select>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 mt-3 text-sm">
+        <p class="text-slate-300"><span class="text-slate-500">Customer:</span> ${escHtml(o.customer_name)}</p>
+        <p class="text-slate-300"><span class="text-slate-500">Phone:</span> <a href="tel:${escHtml(o.phone)}" class="hover:text-white">${escHtml(o.phone)}</a></p>
+        <p class="text-slate-300"><span class="text-slate-500">Type:</span> ${escHtml(o.fulfilment)}${o.zone?' • '+escHtml(o.zone):''}</p>
+        ${o.address?`<p class="text-slate-300"><span class="text-slate-500">Address:</span> ${escHtml(o.address)}</p>`:''}
+      </div>
+      <p class="text-slate-300 text-sm mt-2"><span class="text-slate-500">Items:</span> ${items}</p>
+      ${o.notes?`<p class="text-slate-400 text-xs mt-1">📝 ${escHtml(o.notes)}</p>`:''}
+      <div class="flex items-center justify-between mt-3 pt-3 border-t border-[#1e3b1e]">
+        <span class="text-slate-500 text-xs">Subtotal ${money(o.subtotal)}${o.delivery_fee>0?' • Delivery '+money(o.delivery_fee):''}</span>
+        <span class="font-black" style="color:#d4af37">${money(o.total)}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+async function updateOrderStatus(id, status) {
+  try { await api('PATCH', '/admin/x/orders/' + id, { status }); toast('Order updated'); }
+  catch(e){ toast(e.message, 'red'); }
+}
+
+// ════════════════════════════════════════════════════════════
+//  BOOKINGS
+// ════════════════════════════════════════════════════════════
+const BOOKING_STATUSES = ['new','confirmed','done','cancelled'];
+async function loadBookings() {
+  let rows;
+  try { rows = await api('GET', '/admin/x/bookings'); } catch(e){ return; }
+  const el = document.getElementById('content');
+  if (!rows.length) { el.innerHTML = card('<p class="px-5 py-10 text-center text-slate-600">No bookings yet.</p>'); return; }
+  el.innerHTML = rows.map(b => {
+    const opts = BOOKING_STATUSES.map(s => `<option value="${s}" ${b.status===s?'selected':''}>${s}</option>`).join('');
+    return `<div class="bg-[#0d1a0e] rounded-2xl border border-[#1e3b1e] p-5 mb-4">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <span class="font-black tracking-wider" style="color:#d4af37">${escHtml(b.ref||'')}</span>
+          <p class="text-slate-500 text-xs mt-1">${fmtDate(b.created_at)}</p>
+        </div>
+        <select onchange="updateBookingStatus('${b.id}', this.value)" class="bg-[#111f12] border border-[#1e3b1e] rounded-lg px-3 py-1.5 text-white text-xs focus:outline-none focus:border-primary">${opts}</select>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 mt-3 text-sm">
+        <p class="text-slate-300"><span class="text-slate-500">Name:</span> ${escHtml(b.name)}</p>
+        <p class="text-slate-300"><span class="text-slate-500">Phone:</span> <a href="tel:${escHtml(b.phone)}" class="hover:text-white">${escHtml(b.phone)}</a></p>
+        ${b.email?`<p class="text-slate-300"><span class="text-slate-500">Email:</span> ${escHtml(b.email)}</p>`:''}
+        ${b.event_type?`<p class="text-slate-300"><span class="text-slate-500">Event:</span> ${escHtml(b.event_type)}</p>`:''}
+        ${b.event_date?`<p class="text-slate-300"><span class="text-slate-500">Date:</span> ${escHtml(b.event_date)}</p>`:''}
+        ${b.party_size?`<p class="text-slate-300"><span class="text-slate-500">Guests:</span> ${escHtml(b.party_size)}</p>`:''}
+      </div>
+      ${b.notes?`<p class="text-slate-400 text-xs mt-2">📝 ${escHtml(b.notes)}</p>`:''}
+    </div>`;
+  }).join('');
+}
+async function updateBookingStatus(id, status) {
+  try { await api('PATCH', '/admin/x/bookings/' + id, { status }); toast('Booking updated'); }
+  catch(e){ toast(e.message, 'red'); }
+}
+
+// ════════════════════════════════════════════════════════════
+//  MENU ITEMS
+// ════════════════════════════════════════════════════════════
+const spiceLabel = { none:'', mild:'🌶 Mild', medium:'🌶🌶 Medium', hot:'🌶🌶🌶 Hot', extra:'🔥 Extra Hot' };
+async function loadMenu() {
+  const [cats, items] = await Promise.all([ api('GET','/admin/categories'), api('GET','/admin/menu_items') ]);
+  allCategories = cats || [];
+  const catName = id => (allCategories.find(c => c.id === id) || {}).name || '—';
+  const el = document.getElementById('content');
+  if (!items.length) { el.innerHTML = card('<p class="px-5 py-10 text-center text-slate-600">No items yet. Hit "Add Item".</p>'); return; }
+  el.innerHTML = card(`<table class="w-full text-sm">
+    <thead><tr class="border-b border-[#1e3b1e] text-slate-500 text-xs uppercase tracking-wider">
+      <th class="px-5 py-4 text-left">Item</th><th class="px-5 py-4 text-left">Category</th><th class="px-5 py-4 text-left">Price</th><th class="px-5 py-4 text-left">Status</th><th class="px-5 py-4 text-left">Actions</th>
+    </tr></thead><tbody>${items.map(it => `
+      <tr class="border-b border-[#1e3b1e]/60 hover:bg-white/[0.015]">
+        <td class="px-5 py-3"><div class="flex items-center gap-3">
+          ${it.image_url?`<img src="${it.image_url}" class="w-10 h-10 rounded-lg object-cover border border-[#1e3b1e]"/>`:`<div class="w-10 h-10 rounded-lg bg-[#1e3b1e] flex items-center justify-center text-slate-600"><span class="material-symbols-outlined text-base">image</span></div>`}
+          <div><p class="text-white font-semibold text-sm">${escHtml(it.name)}</p>
+            <p class="text-slate-600 text-xs line-clamp-1 max-w-xs">${escHtml(it.description||'')}</p>
+            ${it.spice_level&&it.spice_level!=='none'?`<span class="text-[10px] text-orange-400">${spiceLabel[it.spice_level]}</span>`:''}</div>
+        </div></td>
+        <td class="px-5 py-3 text-slate-400">${escHtml(catName(it.category_id))}</td>
+        <td class="px-5 py-3 font-bold" style="color:#d4af37">${money(it.price)}</td>
+        <td class="px-5 py-3"><div class="flex flex-wrap gap-1">
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${it.available?'bg-green-900/40 text-green-400':'bg-red-900/30 text-red-400'}">${it.available?'Available':'Sold Out'}</span>
+          ${it.featured?'<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-yellow-900/30 text-yellow-400">★ Featured</span>':''}
+        </div></td>
+        <td class="px-5 py-3"><div class="flex gap-1">
+          <button onclick="openMenuModal('${it.id}')" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-500 hover:text-white"><span class="material-symbols-outlined text-[18px]">edit</span></button>
+          <button onclick="del('menu_items','${it.id}',loadMenu)" class="p-1.5 rounded-lg hover:bg-red-400/10 text-slate-500 hover:text-red-400"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+        </div></td>
+      </tr>`).join('')}</tbody></table>`);
+}
+async function openMenuModal(id=null) {
+  if (!allCategories.length) allCategories = await api('GET','/admin/categories');
+  let it = { name:'', description:'', price:'', category_id:'', image_url:'', available:true, featured:false, spice_level:'none', sort_order:0 };
+  if (id) { const items = await api('GET','/admin/menu_items'); it = items.find(x=>x.id===id) || it; }
+  document.getElementById('modal-title').textContent = id ? 'Edit Menu Item' : 'Add Menu Item';
+  document.getElementById('modal-body').innerHTML = `
+    <form id="f" class="flex flex-col gap-4">
+      <input type="hidden" id="f-image-url" value="${escHtml(it.image_url||'')}"/>
+      <div><label class="field-label">Item Name *</label><input id="f-name" value="${escHtml(it.name)}" required class="field-input"/></div>
+      <div><label class="field-label">Description</label><textarea id="f-desc" rows="2" class="field-input resize-none">${escHtml(it.description||'')}</textarea></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="field-label">Price (JMD) *</label><input id="f-price" type="number" value="${it.price}" required min="0" class="field-input"/></div>
+        <div><label class="field-label">Sort Order</label><input id="f-order" type="number" value="${it.sort_order||0}" min="0" class="field-input"/></div>
+      </div>
+      <div><label class="field-label">Category</label><select id="f-cat" class="field-input"><option value="">— None —</option>
+        ${allCategories.map(c=>`<option value="${c.id}" ${it.category_id===c.id?'selected':''}>${escHtml(c.name)}</option>`).join('')}</select></div>
+      <div><label class="field-label">Spice Level</label><select id="f-spice" class="field-input">
+        ${['none','mild','medium','hot','extra'].map(v=>`<option value="${v}" ${it.spice_level===v?'selected':''}>${v==='none'?'None':spiceLabel[v]}</option>`).join('')}</select></div>
+      <div><label class="field-label">Image</label>${it.image_url?`<img src="${it.image_url}" class="w-full h-36 object-cover rounded-xl mb-2 border border-[#1e3b1e]"/>`:''}<input type="file" id="f-image" accept="image/*" class="file-input"/></div>
+      <div class="flex gap-6">${toggle('f-available','Available',it.available,'green')}${toggle('f-featured','Featured / Bestseller',it.featured,'yellow')}</div>
+      <div class="flex gap-3 pt-2"><button type="submit" class="flex-1 py-3 rounded-xl bg-primary hover:bg-primary-dark text-black font-bold text-sm">${id?'Save Changes':'Add to Menu'}</button>
+        <button type="button" onclick="closeModal()" class="px-5 py-3 rounded-xl border border-[#1e3b1e] text-slate-400 hover:text-white text-sm">Cancel</button></div>
+    </form>`;
+  applyFieldStyles();
+  document.getElementById('f').addEventListener('submit', async e => {
+    e.preventDefault();
+    let imgUrl = document.getElementById('f-image-url').value;
+    const fileEl = document.getElementById('f-image');
+    if (fileEl.files.length) imgUrl = await uploadFile(fileEl.files[0]);
+    const payload = {
+      name: document.getElementById('f-name').value, description: document.getElementById('f-desc').value,
+      price: parseFloat(document.getElementById('f-price').value), category_id: document.getElementById('f-cat').value || null,
+      spice_level: document.getElementById('f-spice').value, image_url: imgUrl,
+      available: document.getElementById('f-available').checked, featured: document.getElementById('f-featured').checked,
+      sort_order: parseInt(document.getElementById('f-order').value)||0
+    };
+    try { await save('menu_items', id, payload); toast(id?'Item updated!':'Item added!'); closeModal(); loadMenu(); }
+    catch(err){ toast(err.message,'red'); }
+  });
+  openModal();
+}
+
+// ════════════════════════════════════════════════════════════
+//  CATEGORIES
+// ════════════════════════════════════════════════════════════
+async function loadCats() {
+  const cats = await api('GET','/admin/categories');
+  allCategories = cats;
+  const el = document.getElementById('content');
+  if (!cats.length) { el.innerHTML = '<p class="text-slate-600">No categories yet.</p>'; return; }
+  el.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${cats.map(c=>`
+    <div class="bg-[#0d1a0e] border border-[#1e3b1e] rounded-2xl p-5 flex items-center justify-between hover:border-[#2d5a2d]">
+      <div class="flex items-center gap-3"><div class="w-4 h-4 rounded-full" style="background:${c.color}"></div><span class="text-white font-semibold">${escHtml(c.name)}</span></div>
+      <div class="flex gap-1">
+        <button onclick="openCatModal('${c.id}')" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-500 hover:text-white"><span class="material-symbols-outlined text-[18px]">edit</span></button>
+        <button onclick="del('categories','${c.id}',loadCats)" class="p-1.5 rounded-lg hover:bg-red-400/10 text-slate-500 hover:text-red-400"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+      </div></div>`).join('')}</div>`;
+}
+async function openCatModal(id=null) {
+  let c = { name:'', color:'#D4AF37', sort_order:0 };
+  if (id) { const cats = await api('GET','/admin/categories'); c = cats.find(x=>x.id===id)||c; }
+  document.getElementById('modal-title').textContent = id?'Edit Category':'Add Category';
+  document.getElementById('modal-body').innerHTML = `
+    <form id="f" class="flex flex-col gap-4">
+      <div><label class="field-label">Name *</label><input id="c-name" value="${escHtml(c.name)}" required class="field-input"/></div>
+      <div><label class="field-label">Colour</label><input id="c-color" type="color" value="${c.color}" class="w-14 h-10 rounded-lg border-0 bg-transparent cursor-pointer"/></div>
+      <div><label class="field-label">Sort Order</label><input id="c-order" type="number" value="${c.sort_order}" min="0" class="field-input"/></div>
+      <div class="flex gap-3 pt-2"><button type="submit" class="flex-1 py-3 rounded-xl bg-primary hover:bg-primary-dark text-black font-bold text-sm">${id?'Save':'Add Category'}</button>
+        <button type="button" onclick="closeModal()" class="px-5 py-3 rounded-xl border border-[#1e3b1e] text-slate-400 hover:text-white text-sm">Cancel</button></div>
+    </form>`;
+  applyFieldStyles();
+  document.getElementById('f').addEventListener('submit', async e => {
+    e.preventDefault();
+    const payload = { name: document.getElementById('c-name').value, color: document.getElementById('c-color').value, sort_order: parseInt(document.getElementById('c-order').value)||0 };
+    try { await save('categories', id, payload); toast(id?'Category updated!':'Category added!'); closeModal(); loadCats(); }
+    catch(err){ toast(err.message,'red'); }
+  });
+  openModal();
+}
+
+// ════════════════════════════════════════════════════════════
+//  SPECIALS
+// ════════════════════════════════════════════════════════════
+async function loadSpecials() {
+  const data = await api('GET','/admin/specials');
+  const el = document.getElementById('content');
+  if (!data.length) { el.innerHTML = '<p class="text-slate-600">No specials yet.</p>'; return; }
+  el.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">${data.map(s=>`
+    <div class="bg-[#0d1a0e] border border-[#1e3b1e] rounded-2xl overflow-hidden hover:border-[#2d5a2d]">
+      ${s.image_url?`<img src="${s.image_url}" class="w-full h-40 object-cover"/>`:`<div class="w-full h-40 bg-[#111f12] flex items-center justify-center text-3xl">⭐</div>`}
+      <div class="p-4">
+        <div class="flex items-start justify-between gap-2 mb-1"><h4 class="text-white font-bold text-sm">${escHtml(s.title)}</h4>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${s.active?'bg-green-900/40 text-green-400':'bg-slate-800 text-slate-500'}">${s.active?'Active':'Off'}</span></div>
+        ${s.description?`<p class="text-slate-500 text-xs mb-2">${escHtml(s.description)}</p>`:''}
+        ${s.price?`<p class="font-bold text-sm mb-2" style="color:#d4af37">${money(s.price)}</p>`:''}
+        ${s.end_date?`<p class="text-slate-600 text-xs mb-3">Until ${s.end_date}</p>`:''}
+        <div class="flex gap-2"><button onclick="openSpecialModal('${s.id}')" class="flex-1 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold">Edit</button>
+          <button onclick="del('specials','${s.id}',loadSpecials)" class="py-1.5 px-3 rounded-lg hover:bg-red-400/10 text-slate-500 hover:text-red-400 text-xs">Delete</button></div>
+      </div></div>`).join('')}</div>`;
+}
+async function openSpecialModal(id=null) {
+  let s = { title:'', description:'', price:'', image_url:'', active:true, start_date:'', end_date:'' };
+  if (id) { const data = await api('GET','/admin/specials'); s = data.find(x=>x.id===id)||s; }
+  document.getElementById('modal-title').textContent = id?'Edit Special':'Add Special';
+  document.getElementById('modal-body').innerHTML = `
+    <form id="f" class="flex flex-col gap-4">
+      <input type="hidden" id="s-image-url" value="${escHtml(s.image_url||'')}"/>
+      <div><label class="field-label">Title *</label><input id="s-title" value="${escHtml(s.title)}" required class="field-input"/></div>
+      <div><label class="field-label">Description</label><textarea id="s-desc" rows="2" class="field-input resize-none">${escHtml(s.description||'')}</textarea></div>
+      <div><label class="field-label">Price (JMD)</label><input id="s-price" type="number" value="${s.price||''}" min="0" class="field-input"/></div>
+      <div><label class="field-label">Image</label>${s.image_url?`<img src="${s.image_url}" class="w-full h-32 object-cover rounded-xl mb-2 border border-[#1e3b1e]"/>`:''}<input type="file" id="s-image" accept="image/*" class="file-input"/></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="field-label">Start Date</label><input id="s-start" type="date" value="${s.start_date||''}" class="field-input"/></div>
+        <div><label class="field-label">End Date</label><input id="s-end" type="date" value="${s.end_date||''}" class="field-input"/></div>
+      </div>
+      ${toggle('s-active','Active — show on site',s.active,'green')}
+      <div class="flex gap-3 pt-2"><button type="submit" class="flex-1 py-3 rounded-xl bg-primary hover:bg-primary-dark text-black font-bold text-sm">${id?'Save':'Add Special'}</button>
+        <button type="button" onclick="closeModal()" class="px-5 py-3 rounded-xl border border-[#1e3b1e] text-slate-400 hover:text-white text-sm">Cancel</button></div>
+    </form>`;
+  applyFieldStyles();
+  document.getElementById('f').addEventListener('submit', async e => {
+    e.preventDefault();
+    let imgUrl = document.getElementById('s-image-url').value;
+    const fileEl = document.getElementById('s-image');
+    if (fileEl.files.length) imgUrl = await uploadFile(fileEl.files[0]);
+    const payload = { title: document.getElementById('s-title').value, description: document.getElementById('s-desc').value,
+      price: parseFloat(document.getElementById('s-price').value)||null, image_url: imgUrl,
+      active: document.getElementById('s-active').checked,
+      start_date: document.getElementById('s-start').value||null, end_date: document.getElementById('s-end').value||null };
+    try { await save('specials', id, payload); toast(id?'Special updated!':'Special added!'); closeModal(); loadSpecials(); }
+    catch(err){ toast(err.message,'red'); }
+  });
+  openModal();
+}
+
+// ════════════════════════════════════════════════════════════
+//  SHOP / PRODUCTS
+// ════════════════════════════════════════════════════════════
+async function loadProducts() {
+  const data = await api('GET','/admin/products');
+  const el = document.getElementById('content');
+  if (!data.length) { el.innerHTML = card('<p class="px-5 py-10 text-center text-slate-600">No products yet. Hit "Add Product".</p>'); return; }
+  el.innerHTML = card(`<table class="w-full text-sm"><thead><tr class="border-b border-[#1e3b1e] text-slate-500 text-xs uppercase tracking-wider">
+    <th class="px-5 py-4 text-left">Product</th><th class="px-5 py-4 text-left">Price</th><th class="px-5 py-4 text-left">Status</th><th class="px-5 py-4 text-left">Actions</th>
+    </tr></thead><tbody>${data.map(p=>`
+    <tr class="border-b border-[#1e3b1e]/60 hover:bg-white/[0.015]">
+      <td class="px-5 py-3"><div class="flex items-center gap-3">
+        ${p.image_url?`<img src="${p.image_url}" class="w-10 h-10 rounded-lg object-cover border border-[#1e3b1e]"/>`:`<div class="w-10 h-10 rounded-lg bg-[#1e3b1e] flex items-center justify-center text-slate-600"><span class="material-symbols-outlined text-base">storefront</span></div>`}
+        <div><p class="text-white font-semibold text-sm">${escHtml(p.name)}</p><p class="text-slate-600 text-xs line-clamp-1 max-w-xs">${escHtml(p.description||'')}</p></div></div></td>
+      <td class="px-5 py-3 font-bold" style="color:#d4af37">${money(p.price)}</td>
+      <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${p.available?'bg-green-900/40 text-green-400':'bg-red-900/30 text-red-400'}">${p.available?'Available':'Hidden'}</span></td>
+      <td class="px-5 py-3"><div class="flex gap-1">
+        <button onclick="openProductModal('${p.id}')" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-500 hover:text-white"><span class="material-symbols-outlined text-[18px]">edit</span></button>
+        <button onclick="del('products','${p.id}',loadProducts)" class="p-1.5 rounded-lg hover:bg-red-400/10 text-slate-500 hover:text-red-400"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+      </div></td></tr>`).join('')}</tbody></table>`);
+}
+async function openProductModal(id=null) {
+  let p = { name:'', description:'', price:'', image_url:'', available:true, sort_order:0 };
+  if (id) { const data = await api('GET','/admin/products'); p = data.find(x=>x.id===id)||p; }
+  document.getElementById('modal-title').textContent = id?'Edit Product':'Add Product';
+  document.getElementById('modal-body').innerHTML = `
+    <form id="f" class="flex flex-col gap-4">
+      <input type="hidden" id="p-image-url" value="${escHtml(p.image_url||'')}"/>
+      <div><label class="field-label">Name *</label><input id="p-name" value="${escHtml(p.name)}" required class="field-input"/></div>
+      <div><label class="field-label">Description</label><textarea id="p-desc" rows="2" class="field-input resize-none">${escHtml(p.description||'')}</textarea></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="field-label">Price (JMD) *</label><input id="p-price" type="number" value="${p.price}" required min="0" class="field-input"/></div>
+        <div><label class="field-label">Sort Order</label><input id="p-order" type="number" value="${p.sort_order||0}" min="0" class="field-input"/></div>
+      </div>
+      <div><label class="field-label">Image</label>${p.image_url?`<img src="${p.image_url}" class="w-full h-36 object-cover rounded-xl mb-2 border border-[#1e3b1e]"/>`:''}<input type="file" id="p-image" accept="image/*" class="file-input"/></div>
+      ${toggle('p-available','Available',p.available,'green')}
+      <div class="flex gap-3 pt-2"><button type="submit" class="flex-1 py-3 rounded-xl bg-primary hover:bg-primary-dark text-black font-bold text-sm">${id?'Save':'Add Product'}</button>
+        <button type="button" onclick="closeModal()" class="px-5 py-3 rounded-xl border border-[#1e3b1e] text-slate-400 hover:text-white text-sm">Cancel</button></div>
+    </form>`;
+  applyFieldStyles();
+  document.getElementById('f').addEventListener('submit', async e => {
+    e.preventDefault();
+    let imgUrl = document.getElementById('p-image-url').value;
+    const fileEl = document.getElementById('p-image');
+    if (fileEl.files.length) imgUrl = await uploadFile(fileEl.files[0]);
+    const payload = { name: document.getElementById('p-name').value, description: document.getElementById('p-desc').value,
+      price: parseFloat(document.getElementById('p-price').value), image_url: imgUrl,
+      available: document.getElementById('p-available').checked, sort_order: parseInt(document.getElementById('p-order').value)||0 };
+    try { await save('products', id, payload); toast(id?'Product updated!':'Product added!'); closeModal(); loadProducts(); }
+    catch(err){ toast(err.message,'red'); }
+  });
+  openModal();
+}
+
+// ════════════════════════════════════════════════════════════
+//  TESTIMONIALS
+// ════════════════════════════════════════════════════════════
+async function loadTestimonials() {
+  const data = await api('GET','/admin/testimonials');
+  const el = document.getElementById('content');
+  if (!data.length) { el.innerHTML = '<p class="text-slate-600">No reviews yet. Hit "Add Review".</p>'; return; }
+  el.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">${data.map(t=>`
+    <div class="bg-[#0d1a0e] border border-[#1e3b1e] rounded-2xl p-5">
+      <div class="flex items-center justify-between mb-2">
+        <span style="color:#d4af37">${'★'.repeat(t.rating||5)}</span>
+        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${t.active?'bg-green-900/40 text-green-400':'bg-slate-800 text-slate-500'}">${t.active?'Shown':'Hidden'}</span>
+      </div>
+      <p class="text-slate-300 text-sm mb-3">“${escHtml(t.text)}”</p>
+      <p class="text-white font-bold text-sm">${escHtml(t.name)}</p>
+      ${t.location?`<p class="text-slate-500 text-xs">${escHtml(t.location)}</p>`:''}
+      <div class="flex gap-2 mt-3"><button onclick="openTestimonialModal('${t.id}')" class="flex-1 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold">Edit</button>
+        <button onclick="del('testimonials','${t.id}',loadTestimonials)" class="py-1.5 px-3 rounded-lg hover:bg-red-400/10 text-slate-500 hover:text-red-400 text-xs">Delete</button></div>
+    </div>`).join('')}</div>`;
+}
+async function openTestimonialModal(id=null) {
+  let t = { name:'', location:'', rating:5, text:'', active:true, sort_order:0 };
+  if (id) { const data = await api('GET','/admin/testimonials'); t = data.find(x=>x.id===id)||t; }
+  document.getElementById('modal-title').textContent = id?'Edit Review':'Add Review';
+  document.getElementById('modal-body').innerHTML = `
+    <form id="f" class="flex flex-col gap-4">
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="field-label">Name *</label><input id="t-name" value="${escHtml(t.name)}" required class="field-input"/></div>
+        <div><label class="field-label">Location</label><input id="t-loc" value="${escHtml(t.location||'')}" class="field-input"/></div>
+      </div>
+      <div><label class="field-label">Rating</label><select id="t-rating" class="field-input">${[5,4,3,2,1].map(n=>`<option value="${n}" ${t.rating===n?'selected':''}>${'★'.repeat(n)} (${n})</option>`).join('')}</select></div>
+      <div><label class="field-label">Review *</label><textarea id="t-text" rows="3" required class="field-input resize-none">${escHtml(t.text)}</textarea></div>
+      ${toggle('t-active','Shown on site',t.active,'green')}
+      <div class="flex gap-3 pt-2"><button type="submit" class="flex-1 py-3 rounded-xl bg-primary hover:bg-primary-dark text-black font-bold text-sm">${id?'Save':'Add Review'}</button>
+        <button type="button" onclick="closeModal()" class="px-5 py-3 rounded-xl border border-[#1e3b1e] text-slate-400 hover:text-white text-sm">Cancel</button></div>
+    </form>`;
+  applyFieldStyles();
+  document.getElementById('f').addEventListener('submit', async e => {
+    e.preventDefault();
+    const payload = { name: document.getElementById('t-name').value, location: document.getElementById('t-loc').value,
+      rating: parseInt(document.getElementById('t-rating').value), text: document.getElementById('t-text').value,
+      active: document.getElementById('t-active').checked };
+    try { await save('testimonials', id, payload); toast(id?'Review updated!':'Review added!'); closeModal(); loadTestimonials(); }
+    catch(err){ toast(err.message,'red'); }
+  });
+  openModal();
+}
+
+// ════════════════════════════════════════════════════════════
+//  ANNOUNCEMENT
+// ════════════════════════════════════════════════════════════
+async function loadAnnouncement() {
+  const data = await api('GET','/admin/x/announcement');
+  document.getElementById('content').innerHTML = `
+    <div class="bg-[#0d1a0e] rounded-2xl border border-[#1e3b1e] p-6 max-w-2xl">
+      <div class="flex items-center justify-between mb-5">
+        <div><h3 class="text-white font-bold">Announcement Bar</h3><p class="text-slate-500 text-xs mt-0.5">Displays at the very top of your site (HTML allowed)</p></div>
+        <label class="flex items-center gap-2 cursor-pointer"><span class="text-slate-400 text-xs">Active</span>
+          <div class="relative"><input type="checkbox" id="ann-active" ${data&&data.active?'checked':''} class="sr-only peer"/>
+            <div class="w-11 h-6 bg-[#1e3b1e] peer-checked:bg-primary rounded-full"></div>
+            <div class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform peer-checked:translate-x-5 shadow"></div></div></label>
+      </div>
+      <textarea id="ann-text" rows="4" class="w-full bg-[#111f12] border border-[#1e3b1e] rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-primary resize-none mb-4">${escHtml(data&&data.text||'')}</textarea>
+      <button onclick="saveAnnouncement()" class="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-black font-bold text-sm">Save</button>
+    </div>`;
+}
+async function saveAnnouncement() {
+  try { await api('PUT','/admin/x/announcement', { text: document.getElementById('ann-text').value, active: document.getElementById('ann-active').checked }); toast('Announcement saved!'); }
+  catch(e){ toast(e.message,'red'); }
+}
+
+// ════════════════════════════════════════════════════════════
+//  OPENING HOURS
+// ════════════════════════════════════════════════════════════
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+async function loadHours() {
+  const data = await api('GET','/hours');
+  document.getElementById('content').innerHTML = `
+    <div class="bg-[#0d1a0e] rounded-2xl border border-[#1e3b1e] p-6 max-w-2xl">
+      <div class="flex flex-col gap-3 mb-6">${DAYS.map((day,i)=>{
+        const r = (data||[]).find(d=>d.day===day) || { open_time:'11:00', close_time:'22:00', closed:false };
+        return `<div class="flex flex-wrap items-center gap-4 p-4 bg-[#111f12] rounded-xl border border-[#1e3b1e]">
+          <span class="text-white font-medium w-28 text-sm">${day}</span>
+          <label class="flex items-center gap-2 cursor-pointer"><div class="relative">
+            <input type="checkbox" id="c-${day}" ${r.closed?'checked':''} class="sr-only peer" onchange="document.getElementById('t-${day}').style.opacity=this.checked?'0.3':'1';document.getElementById('t-${day}').style.pointerEvents=this.checked?'none':''"/>
+            <div class="w-9 h-5 bg-[#1e3b1e] peer-checked:bg-red-500 rounded-full"></div>
+            <div class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-4 shadow"></div></div>
+            <span class="text-slate-500 text-xs">Closed</span></label>
+          <div id="t-${day}" class="flex items-center gap-2" style="${r.closed?'opacity:.3;pointer-events:none':''}">
+            <input type="time" id="o-${day}" value="${r.open_time||'11:00'}" class="bg-[#0d1a0e] border border-[#1e3b1e] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-primary"/>
+            <span class="text-slate-600 text-xs">to</span>
+            <input type="time" id="cl-${day}" value="${r.close_time||'22:00'}" class="bg-[#0d1a0e] border border-[#1e3b1e] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-primary"/></div>
+        </div>`; }).join('')}</div>
+      <button onclick="saveHours()" class="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-black font-bold text-sm">Save Hours</button>
+    </div>`;
+}
+async function saveHours() {
+  const payload = DAYS.map((day,i)=>({ day, day_order:i,
+    open_time: document.getElementById('o-'+day).value, close_time: document.getElementById('cl-'+day).value,
+    closed: document.getElementById('c-'+day).checked }));
+  try { await api('PUT','/admin/x/hours', payload); toast('Hours saved!'); }
+  catch(e){ toast(e.message,'red'); }
+}
+
+// ════════════════════════════════════════════════════════════
+//  DELIVERY ZONES
+// ════════════════════════════════════════════════════════════
+async function loadZones() {
+  const data = await api('GET','/admin/delivery_zones');
+  const el = document.getElementById('content');
+  if (!data.length) { el.innerHTML = card('<p class="px-5 py-10 text-center text-slate-600">No zones yet.</p>'); return; }
+  el.innerHTML = card(`<table class="w-full text-sm"><thead><tr class="border-b border-[#1e3b1e] text-slate-500 text-xs uppercase tracking-wider">
+    <th class="px-5 py-4 text-left">Zone</th><th class="px-5 py-4 text-left">Fee (JMD)</th><th class="px-5 py-4 text-left">Status</th><th class="px-5 py-4 text-left">Actions</th>
+    </tr></thead><tbody>${data.map(z=>`
+    <tr class="border-b border-[#1e3b1e]/60 hover:bg-white/[0.015]">
+      <td class="px-5 py-3 text-white font-medium">${escHtml(z.name)}</td>
+      <td class="px-5 py-3 font-bold" style="color:#d4af37">${money(z.fee)}</td>
+      <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${z.active?'bg-green-900/40 text-green-400':'bg-slate-800 text-slate-500'}">${z.active?'Active':'Inactive'}</span></td>
+      <td class="px-5 py-3"><div class="flex gap-1">
+        <button onclick="openZoneModal('${z.id}')" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-500 hover:text-white"><span class="material-symbols-outlined text-[18px]">edit</span></button>
+        <button onclick="del('delivery_zones','${z.id}',loadZones)" class="p-1.5 rounded-lg hover:bg-red-400/10 text-slate-500 hover:text-red-400"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+      </div></td></tr>`).join('')}</tbody></table>`);
+}
+async function openZoneModal(id=null) {
+  let z = { name:'', fee:'', active:true };
+  if (id) { const data = await api('GET','/admin/delivery_zones'); z = data.find(x=>x.id===id)||z; }
+  document.getElementById('modal-title').textContent = id?'Edit Zone':'Add Delivery Zone';
+  document.getElementById('modal-body').innerHTML = `
+    <form id="f" class="flex flex-col gap-4">
+      <div><label class="field-label">Zone Name *</label><input id="z-name" value="${escHtml(z.name)}" required class="field-input"/></div>
+      <div><label class="field-label">Delivery Fee (JMD) *</label><input id="z-fee" type="number" value="${z.fee}" required min="0" class="field-input"/></div>
+      ${toggle('z-active','Active',z.active,'green')}
+      <div class="flex gap-3 pt-2"><button type="submit" class="flex-1 py-3 rounded-xl bg-primary hover:bg-primary-dark text-black font-bold text-sm">${id?'Save':'Add Zone'}</button>
+        <button type="button" onclick="closeModal()" class="px-5 py-3 rounded-xl border border-[#1e3b1e] text-slate-400 hover:text-white text-sm">Cancel</button></div>
+    </form>`;
+  applyFieldStyles();
+  document.getElementById('f').addEventListener('submit', async e => {
+    e.preventDefault();
+    const payload = { name: document.getElementById('z-name').value, fee: parseFloat(document.getElementById('z-fee').value), active: document.getElementById('z-active').checked };
+    try { await save('delivery_zones', id, payload); toast(id?'Zone updated!':'Zone added!'); closeModal(); loadZones(); }
+    catch(err){ toast(err.message,'red'); }
+  });
+  openModal();
+}
+
+// ════════════════════════════════════════════════════════════
+//  GALLERY
+// ════════════════════════════════════════════════════════════
+async function loadGallery() {
+  const data = await api('GET','/admin/gallery');
+  document.getElementById('content').innerHTML = `
+    <div class="mb-5"><label class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-black font-bold text-sm cursor-pointer">
+      <span class="material-symbols-outlined text-[18px]">upload</span> Upload Images
+      <input type="file" accept="image/*" multiple class="hidden" onchange="uploadGallery(this)"/></label></div>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">${
+      !data.length ? '<p class="text-slate-600 col-span-full">No images yet. Upload some!</p>' :
+      data.map(img=>`<div class="relative group aspect-square rounded-xl overflow-hidden border border-[#1e3b1e]">
+        <img src="${img.image_url}" class="w-full h-full object-cover" loading="lazy"/>
+        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/60 flex items-center justify-center">
+          <button onclick="del('gallery','${img.id}',loadGallery)" class="opacity-0 group-hover:opacity-100 p-2.5 rounded-full bg-red-500 hover:bg-red-600 text-white transition-all"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+        </div></div>`).join('')}</div>`;
+}
+async function uploadGallery(input) {
+  const files = Array.from(input.files);
+  toast(`Uploading ${files.length} image${files.length>1?'s':''}…`);
+  try {
+    for (const file of files) { const url = await uploadFile(file); await api('POST','/admin/gallery', { image_url:url, sort_order: 0 }); }
+    toast('Upload complete!'); loadGallery();
+  } catch(e){ toast(e.message,'red'); }
+  input.value = '';
+}
+
+// ════════════════════════════════════════════════════════════
+//  SETTINGS
+// ════════════════════════════════════════════════════════════
+const SETTING_KEYS = [
+  { key:'phone_primary',   label:'Primary Phone' },
+  { key:'phone_secondary', label:'Secondary Phone' },
+  { key:'whatsapp_number', label:'WhatsApp Number (e.g. 18763851984)' },
+  { key:'email',           label:'Email Address' },
+  { key:'address',         label:'Address' },
+  { key:'instagram',       label:'Instagram Handle' },
+  { key:'facebook_url',    label:'Facebook URL' },
+  { key:'min_order',       label:'Minimum Order (JMD)' },
+];
+async function loadSettings() {
+  const map = await api('GET','/settings');
+  document.getElementById('content').innerHTML = `
+    <div class="bg-[#0d1a0e] rounded-2xl border border-[#1e3b1e] p-6 max-w-xl">
+      <div class="flex flex-col gap-4 mb-6">${SETTING_KEYS.map(s=>`
+        <div><label class="field-label">${s.label}</label><input id="set-${s.key}" value="${escHtml(map[s.key]||'')}" class="field-input"/></div>`).join('')}</div>
+      <button onclick="saveSettings()" class="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-black font-bold text-sm">Save Settings</button>
+    </div>`;
+  applyFieldStyles();
+}
+async function saveSettings() {
+  const payload = {};
+  SETTING_KEYS.forEach(s => payload[s.key] = document.getElementById('set-'+s.key).value);
+  try { await api('PUT','/admin/x/settings', payload); toast('Settings saved!'); }
+  catch(e){ toast(e.message,'red'); }
+}
+
+// ════════════════════════════════════════════════════════════
+//  GENERIC SAVE / DELETE + LOADER MAP
+// ════════════════════════════════════════════════════════════
+function save(resource, id, payload) {
+  return id ? api('PUT', '/admin/' + resource + '/' + id, payload) : api('POST', '/admin/' + resource, payload);
+}
+async function del(resource, id, reload) {
+  if (!confirm('Delete this item? This cannot be undone.')) return;
+  try { await api('DELETE', '/admin/' + resource + '/' + id); toast('Deleted'); reload(); }
+  catch(e){ toast(e.message,'red'); }
+}
+
+const LOADERS = {
+  orders: loadOrders, bookings: loadBookings, menu: loadMenu, categories: loadCats,
+  specials: loadSpecials, products: loadProducts, testimonials: loadTestimonials,
+  announcement: loadAnnouncement, hours: loadHours, zones: loadZones, gallery: loadGallery, settings: loadSettings,
+};
+</script>
+</body>
+</html>

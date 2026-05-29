@@ -1,0 +1,1572 @@
+/* ================================================================
+   JUST RIGHT JERK – NAIROBI  |  assets/css/style.css
+   Mobile-first responsive stylesheet
+   Organised by: tokens → reset → layout → components → sections
+   ================================================================ */
+
+
+/* ================================================================
+   1. DESIGN TOKENS (CSS Custom Properties)
+   Update colours, fonts, and spacing here to retheme the site.
+================================================================ */
+:root {
+  /* Brand colours */
+  --color-primary:        #e65c00;   /* Burnt orange — main CTA / accent */
+  --color-primary-dark:   #c44d00;   /* Hover / pressed state */
+  --color-primary-light:  #ff7a1a;   /* Light variant for gradients */
+  --color-secondary:      #ffd700;   /* Jamaican gold */
+  --color-whatsapp:       #25d366;   /* Official WhatsApp green */
+  --color-whatsapp-dark:  #1da852;
+
+  /* Neutrals */
+  --color-dark:           #1a1209;
+  --color-dark-2:         #2d2014;
+  --color-mid:            #6b5744;
+  --color-light:          #f5f0eb;
+  --color-white:          #ffffff;
+  --color-border:         #e8ddd4;
+
+  /* Text */
+  --text-heading:         #1a1209;
+  --text-body:            #4a3728;
+  --text-muted:           #8a7060;
+  --text-on-dark:         #f5f0eb;
+  --text-on-primary:      #ffffff;
+
+  /* Typography */
+  --font-display:  'Montserrat', sans-serif;
+  --font-body:     'Open Sans', sans-serif;
+
+  /* Spacing scale */
+  --space-xs:   0.25rem;   /*  4px */
+  --space-sm:   0.5rem;    /*  8px */
+  --space-md:   1rem;      /* 16px */
+  --space-lg:   1.5rem;    /* 24px */
+  --space-xl:   2rem;      /* 32px */
+  --space-2xl:  3rem;      /* 48px */
+  --space-3xl:  4rem;      /* 64px */
+  --space-4xl:  6rem;      /* 96px */
+
+  /* Radii */
+  --radius-sm:  4px;
+  --radius-md:  8px;
+  --radius-lg:  16px;
+  --radius-xl:  24px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm:  0 1px 3px rgba(26,18,9,.08), 0 1px 2px rgba(26,18,9,.12);
+  --shadow-md:  0 4px 12px rgba(26,18,9,.10), 0 2px 4px rgba(26,18,9,.08);
+  --shadow-lg:  0 10px 32px rgba(26,18,9,.14), 0 4px 8px rgba(26,18,9,.08);
+  --shadow-card: 0 2px 8px rgba(26,18,9,.08);
+
+  /* Transitions */
+  --transition: 0.2s ease;
+
+  /* Layout */
+  --nav-height:       64px;
+  --mob-bar-height:   60px;
+  --container-max:    1200px;
+  --container-pad:    var(--space-md);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --container-pad: var(--space-xl);
+  }
+}
+
+
+/* ================================================================
+   2. CSS RESET & BASE STYLES
+================================================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  /* Prevent layout shift from scrollbar */
+  scrollbar-gutter: stable;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--text-body);
+  background-color: var(--color-white);
+  /* Bottom padding so mobile bar never hides content */
+  padding-bottom: var(--mob-bar-height);
+  overflow-x: hidden;
+}
+
+@media (min-width: 768px) {
+  body {
+    padding-bottom: 0;
+  }
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+a:hover {
+  color: var(--color-primary-dark);
+}
+
+ul, ol {
+  list-style: none;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-heading);
+}
+
+button {
+  cursor: pointer;
+  font-family: var(--font-body);
+  border: none;
+  background: none;
+}
+
+/* Focus ring — accessibility */
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+
+/* ================================================================
+   3. LAYOUT UTILITIES
+================================================================ */
+
+/* Centred content wrapper */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--container-pad);
+}
+
+/* Standard section spacing */
+.section {
+  padding-block: var(--space-3xl);
+}
+
+.section--dark {
+  background-color: var(--color-dark);
+  color: var(--text-on-dark);
+}
+
+.section--dark h2,
+.section--dark h3,
+.section--dark h4 {
+  color: var(--color-white);
+}
+
+/* Warm amber tint for the order CTA */
+.section--amber {
+  background-color: var(--color-light);
+}
+
+/* Section header block (title + subtitle) */
+.section__header {
+  margin-bottom: var(--space-2xl);
+}
+
+.section__header--center {
+  text-align: center;
+}
+
+.section__eyebrow {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  margin-bottom: var(--space-sm);
+}
+
+.section__title {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  margin-bottom: var(--space-sm);
+}
+
+.section--dark .section__sub,
+.section__sub {
+  font-size: 1.0625rem;
+  color: var(--text-muted);
+  max-width: 54ch;
+}
+
+.section--dark .section__sub {
+  color: rgba(245, 240, 235, 0.7);
+}
+
+.section__header--center .section__sub {
+  margin-inline: auto;
+}
+
+
+/* ================================================================
+   4. BUTTONS
+================================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  letter-spacing: 0.02em;
+  border-radius: var(--radius-md);
+  border: 2px solid transparent;
+  padding: 0.75rem 1.5rem;
+  text-decoration: none;
+  transition: background-color var(--transition),
+              color var(--transition),
+              border-color var(--transition),
+              transform var(--transition),
+              box-shadow var(--transition);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+/* Primary — filled orange */
+.btn--primary {
+  background-color: var(--color-primary);
+  color: var(--text-on-primary);
+  border-color: var(--color-primary);
+}
+
+.btn--primary:hover {
+  background-color: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: var(--text-on-primary);
+}
+
+/* Outline — transparent with orange border */
+.btn--outline {
+  background-color: transparent;
+  color: var(--color-white);
+  border-color: var(--color-white);
+}
+
+.btn--outline:hover {
+  background-color: var(--color-white);
+  color: var(--color-primary);
+}
+
+/* Order — orange, used on menu cards */
+.btn--order {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  border-color: var(--color-primary);
+  width: 100%;
+}
+
+.btn--order:hover {
+  background-color: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: var(--color-white);
+}
+
+/* WhatsApp green */
+.btn--whatsapp {
+  background-color: var(--color-whatsapp);
+  color: var(--color-white);
+  border-color: var(--color-whatsapp);
+}
+
+.btn--whatsapp:hover {
+  background-color: var(--color-whatsapp-dark);
+  border-color: var(--color-whatsapp-dark);
+  color: var(--color-white);
+}
+
+/* Sizes */
+.btn--sm {
+  font-size: 0.8125rem;
+  padding: 0.5rem 1rem;
+}
+
+.btn--lg {
+  font-size: 1rem;
+  padding: 1rem 2rem;
+}
+
+/* Icon inside button */
+.btn__icon {
+  flex-shrink: 0;
+}
+
+
+/* ================================================================
+   5. TAGS / BADGES
+================================================================ */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-full);
+  border: 1px solid currentColor;
+}
+
+.tag--spice {
+  color: var(--color-primary);
+  background-color: rgba(230, 92, 0, 0.08);
+  border-color: rgba(230, 92, 0, 0.3);
+}
+
+.tag--gf {
+  color: #2e7d32;
+  background-color: rgba(46, 125, 50, 0.07);
+  border-color: rgba(46, 125, 50, 0.3);
+}
+
+.tag--veg {
+  color: #388e3c;
+  background-color: rgba(56, 142, 60, 0.08);
+  border-color: rgba(56, 142, 60, 0.3);
+}
+
+/* Badge overlaid on card image */
+.menu-card__badge {
+  position: absolute;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-sm);
+  color: var(--color-white);
+  z-index: 1;
+}
+
+.menu-card__badge--hot  { background-color: var(--color-primary); }
+.menu-card__badge--new  { background-color: #1565c0; }
+
+
+/* ================================================================
+   6. SITE HEADER / STICKY NAVBAR
+================================================================ */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: var(--color-dark);
+  height: var(--nav-height);
+  transition: box-shadow var(--transition);
+}
+
+/* Shadow appears after 10px scroll — toggled by JS */
+.site-header.is-scrolled {
+  box-shadow: 0 2px 16px rgba(0,0,0,0.35);
+}
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--container-pad);
+  gap: var(--space-lg);
+}
+
+/* Brand */
+.navbar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.navbar__logo-flame {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.navbar__brand-name {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.0625rem;
+  color: var(--color-white);
+  line-height: 1.1;
+}
+
+.navbar__brand-city {
+  color: var(--color-secondary);
+}
+
+/* Nav links — hidden by default on mobile */
+.navbar__menu {
+  display: none;
+  gap: var(--space-xl);
+  align-items: center;
+  margin: 0;
+}
+
+.navbar__link {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.875rem;
+  letter-spacing: 0.03em;
+  color: rgba(245, 240, 235, 0.8);
+  text-decoration: none;
+  transition: color var(--transition);
+  position: relative;
+  padding-bottom: 2px;
+}
+
+/* Underline slide-in on hover */
+.navbar__link::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background-color: var(--color-primary);
+  transition: width var(--transition);
+}
+
+.navbar__link:hover,
+.navbar__link:hover::after {
+  color: var(--color-white);
+  width: 100%;
+}
+
+/* CTA button variant */
+.navbar__link--cta {
+  background-color: var(--color-primary);
+  color: var(--color-white) !important;
+  padding: 0.45rem 1.1rem;
+  border-radius: var(--radius-md);
+}
+
+.navbar__link--cta::after { display: none; }
+
+.navbar__link--cta:hover {
+  background-color: var(--color-primary-dark) !important;
+  color: var(--color-white) !important;
+}
+
+/* Hamburger toggle — mobile only */
+.navbar__toggle {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.navbar__toggle .bar {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background-color: var(--color-white);
+  border-radius: var(--radius-full);
+  transition: transform var(--transition), opacity var(--transition);
+  transform-origin: center;
+}
+
+/* Animate to X when open */
+.navbar__toggle.is-open .bar:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.navbar__toggle.is-open .bar:nth-child(2) {
+  opacity: 0;
+}
+
+.navbar__toggle.is-open .bar:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* Mobile dropdown menu — slides down when .is-open is toggled by JS */
+.navbar__menu.is-open {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  top: var(--nav-height);
+  left: 0;
+  right: 0;
+  background-color: var(--color-dark-2);
+  padding: var(--space-lg) var(--container-pad);
+  gap: var(--space-md);
+  border-top: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  z-index: 99;
+}
+
+/* Desktop nav — reveal links, hide hamburger */
+@media (min-width: 768px) {
+  .navbar__toggle { display: none; }
+  .navbar__menu   { display: flex; }
+}
+
+
+/* ================================================================
+   7. HERO SECTION
+================================================================ */
+.hero {
+  position: relative;
+  min-height: min(90vh, 700px);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center 30%;
+  background-repeat: no-repeat;
+  transform: scale(1.02); /* slight scale to prevent white edges on zoom */
+  transition: transform 0.6s ease;
+}
+
+/* Ken-Burns subtle animation on load */
+@media (prefers-reduced-motion: no-preference) {
+  .hero__bg { animation: heroZoom 12s ease-in-out infinite alternate; }
+}
+
+@keyframes heroZoom {
+  from { transform: scale(1.02); }
+  to   { transform: scale(1.06); }
+}
+
+/* Dark scrim over the background */
+.hero__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(26, 12, 0, 0.82) 0%,
+    rgba(26, 12, 0, 0.55) 60%,
+    rgba(26, 12, 0, 0.45) 100%
+  );
+}
+
+.hero__content {
+  position: relative;
+  z-index: 2;
+  padding-block: var(--space-4xl);
+  color: var(--text-on-dark);
+  max-width: 720px;
+}
+
+.hero__eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-secondary);
+  margin-bottom: var(--space-md);
+}
+
+.hero__heading {
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  font-weight: 900;
+  line-height: 1.05;
+  color: var(--color-white);
+  margin-bottom: var(--space-lg);
+}
+
+.hero__heading-accent {
+  color: var(--color-primary-light);
+}
+
+.hero__sub {
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  color: rgba(245, 240, 235, 0.85);
+  max-width: 50ch;
+  margin-bottom: var(--space-xl);
+  line-height: 1.6;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin-bottom: var(--space-xl);
+}
+
+/* Trust badges row */
+.hero__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-full);
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--color-white);
+  backdrop-filter: blur(4px);
+}
+
+
+/* ================================================================
+   8. PROMO ANNOUNCEMENT BANNER
+================================================================ */
+.promo-banner {
+  background-color: var(--color-secondary);
+  color: var(--color-dark);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-align: center;
+  padding: 0.65rem var(--space-md);
+}
+
+.promo-banner a {
+  color: var(--color-primary-dark);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.promo-banner a:hover {
+  color: var(--color-dark);
+}
+
+
+/* ================================================================
+   9. MENU SECTION
+================================================================ */
+
+/* Category block — each group of items */
+.menu-category {
+  margin-bottom: var(--space-3xl);
+}
+
+.menu-category:last-child {
+  margin-bottom: 0;
+}
+
+.menu-category__title {
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--text-heading);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+  padding-bottom: var(--space-sm);
+  border-bottom: 2px solid var(--color-border);
+}
+
+/* Responsive card grid — 1 col mobile → 2 col tablet → 4 col desktop */
+.menu-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-lg);
+}
+
+@media (min-width: 480px) {
+  .menu-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 1024px) {
+  .menu-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* Drinks use a 2-col layout on all but smallest screens */
+.menu-grid--drinks {
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 480px) {
+  .menu-grid--drinks { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 768px) {
+  .menu-grid--drinks { grid-template-columns: repeat(4, 1fr); }
+}
+
+
+/* ── Menu Card ── */
+.menu-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background-color: var(--color-white);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--color-border);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.menu-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+/* Image container */
+.menu-card__img-wrap {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background-color: var(--color-light);
+}
+
+.menu-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.menu-card:hover .menu-card__img {
+  transform: scale(1.04);
+}
+
+/* Emoji placeholder shown when no image is supplied */
+.menu-card__img-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 3rem;
+  background: linear-gradient(135deg, var(--color-light) 0%, #ede4d8 100%);
+}
+
+/* Card body */
+.menu-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  flex: 1;
+}
+
+/* Name + price inline row */
+.menu-card__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.menu-card__name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-heading);
+  line-height: 1.25;
+}
+
+.menu-card__price {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1rem;
+  color: var(--color-primary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.menu-card__desc {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  flex: 1;
+}
+
+/* Tags row */
+.menu-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xs);
+}
+
+/* Drink card variant — no image, uses large emoji */
+.menu-card--drink {
+  border-top: 3px solid var(--color-primary);
+}
+
+.menu-card__drink-icon {
+  font-size: 2.25rem;
+  text-align: center;
+  padding: var(--space-sm) 0;
+}
+
+
+/* ================================================================
+   10. DELIVERY ZONES SECTION
+================================================================ */
+.zones-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-xl);
+}
+
+@media (min-width: 480px) {
+  .zones-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 1024px) {
+  .zones-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* Zone card */
+.zone-card {
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.zone-card:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(230, 92, 0, 0.5);
+}
+
+/* Highlight the free delivery zone */
+.zone-card--free {
+  border-color: var(--color-secondary);
+  background-color: rgba(255, 215, 0, 0.07);
+}
+
+.zone-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.zone-card__name {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--color-white);
+  line-height: 1.25;
+}
+
+.zone-card__fee {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: var(--color-white);
+  background-color: rgba(255,255,255,0.12);
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.zone-card__fee--free {
+  background-color: var(--color-secondary);
+  color: var(--color-dark);
+}
+
+.zone-card__areas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.zone-card__areas li {
+  font-size: 0.875rem;
+  color: rgba(245, 240, 235, 0.75);
+  padding-left: var(--space-md);
+  position: relative;
+}
+
+.zone-card__areas li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: var(--color-primary-light);
+}
+
+.zone-card__eta {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: rgba(245, 240, 235, 0.6);
+  margin-top: auto;
+  padding-top: var(--space-sm);
+}
+
+/* Delivery footnote */
+.delivery-note {
+  text-align: center;
+  font-size: 0.9rem;
+  color: rgba(245, 240, 235, 0.7);
+  max-width: 60ch;
+  margin-inline: auto;
+}
+
+.delivery-note a {
+  color: var(--color-secondary);
+  font-weight: 600;
+}
+
+.delivery-note a:hover {
+  color: var(--color-white);
+}
+
+
+/* ================================================================
+   11. CATERING SECTION
+================================================================ */
+.catering-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-2xl);
+}
+
+@media (min-width: 768px) {
+  .catering-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* Catering card */
+.catering-card {
+  position: relative;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-xl) var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  background-color: var(--color-white);
+  box-shadow: var(--shadow-card);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.catering-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+/* Featured card — elevated with orange accent border */
+.catering-card--featured {
+  border-color: var(--color-primary);
+  border-width: 2px;
+  box-shadow: 0 0 0 3px rgba(230, 92, 0, 0.08), var(--shadow-md);
+}
+
+/* "Most Booked" ribbon */
+.catering-card__ribbon {
+  position: absolute;
+  top: -1px;
+  right: var(--space-lg);
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  padding: 0.25rem 0.75rem;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+}
+
+.catering-card__icon {
+  font-size: 2.5rem;
+}
+
+.catering-card__title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-heading);
+}
+
+.catering-card__desc {
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.catering-card__features {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.catering-card__features li {
+  font-size: 0.9rem;
+  color: var(--text-body);
+  padding-left: var(--space-lg);
+  position: relative;
+}
+
+.catering-card__features li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* CTA bar beneath catering cards */
+.catering-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  text-align: center;
+  background-color: var(--color-light);
+  border-radius: var(--radius-lg);
+  padding: var(--space-xl);
+  border: 1px solid var(--color-border);
+}
+
+.catering-cta p {
+  font-size: 1rem;
+  color: var(--text-body);
+  max-width: 55ch;
+}
+
+@media (min-width: 640px) {
+  .catering-cta {
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: left;
+  }
+}
+
+
+/* ================================================================
+   12. ORDER CTA SECTION (QR + WhatsApp)
+================================================================ */
+.order-cta {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2xl);
+  align-items: center;
+}
+
+@media (min-width: 768px) {
+  .order-cta {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+.order-cta__sub {
+  font-size: 1.0625rem;
+  color: var(--text-muted);
+  margin-bottom: var(--space-lg);
+}
+
+/* Ordered steps list */
+.order-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-bottom: var(--space-xl);
+}
+
+.order-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  font-size: 0.9375rem;
+  color: var(--text-body);
+  line-height: 1.45;
+}
+
+.order-steps__num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.8125rem;
+  line-height: 1;
+}
+
+.order-cta__payment {
+  margin-top: var(--space-md);
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+/* QR code frame */
+.qr-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.qr-frame__img,
+.qr-frame__svg-placeholder {
+  width: 220px;
+  height: 220px;
+  border-radius: var(--radius-lg);
+  border: 4px solid var(--color-white);
+  box-shadow: var(--shadow-lg);
+  background-color: var(--color-white);
+}
+
+.qr-frame__caption {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+
+/* ================================================================
+   13. ABOUT SECTION
+================================================================ */
+.about {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2xl);
+  align-items: center;
+}
+
+@media (min-width: 768px) {
+  .about {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.about__img-wrap {
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  aspect-ratio: 4 / 3;
+}
+
+.about__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.about__img-wrap:hover .about__img {
+  transform: scale(1.03);
+}
+
+.about__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.about__text p {
+  font-size: 1rem;
+  color: var(--text-body);
+  line-height: 1.7;
+}
+
+/* Stats row */
+.about__stats {
+  display: flex;
+  gap: var(--space-xl);
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat__number {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 900;
+  color: var(--color-primary);
+  line-height: 1;
+}
+
+.stat__label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+
+/* ================================================================
+   14. FOOTER
+================================================================ */
+.site-footer {
+  background-color: var(--color-dark);
+  color: rgba(245, 240, 235, 0.7);
+  padding-top: var(--space-3xl);
+  padding-bottom: var(--space-xl);
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2xl);
+  padding-bottom: var(--space-2xl);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  margin-bottom: var(--space-xl);
+}
+
+@media (min-width: 640px) {
+  .footer-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 1024px) {
+  .footer-grid { grid-template-columns: 2fr 1fr 1.5fr; }
+}
+
+.footer-col--brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.footer__brand {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--color-white);
+  line-height: 1.3;
+}
+
+.footer__brand small {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: rgba(245, 240, 235, 0.5);
+}
+
+.footer__tagline {
+  font-size: 0.9rem;
+  color: rgba(245, 240, 235, 0.55);
+  line-height: 1.6;
+}
+
+/* Social icons row */
+.footer__social {
+  display: flex;
+  gap: var(--space-md);
+  margin-top: var(--space-xs);
+}
+
+.footer__social a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  background-color: rgba(255,255,255,0.08);
+  color: rgba(245, 240, 235, 0.7);
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.footer__social a:hover {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+/* Column titles */
+.footer-col__title {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-white);
+  margin-bottom: var(--space-md);
+}
+
+/* Footer link lists */
+.footer-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.footer-list a {
+  font-size: 0.9rem;
+  color: rgba(245, 240, 235, 0.65);
+  transition: color var(--transition);
+}
+
+.footer-list a:hover {
+  color: var(--color-primary-light);
+}
+
+/* Contact list with icons */
+.footer-list--contact li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  font-size: 0.875rem;
+  color: rgba(245, 240, 235, 0.65);
+}
+
+.footer-list--contact svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--color-primary-light);
+}
+
+/* Hours block */
+.footer__hours {
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid rgba(255,255,255,0.08);
+  font-size: 0.875rem;
+}
+
+.footer__hours strong {
+  display: block;
+  color: var(--color-white);
+  margin-bottom: var(--space-xs);
+}
+
+.footer__hours p {
+  color: rgba(245, 240, 235, 0.6);
+  line-height: 1.7;
+}
+
+/* Copyright bar */
+.footer-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  align-items: center;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: rgba(245, 240, 235, 0.4);
+}
+
+.footer-bottom a {
+  color: rgba(245, 240, 235, 0.55);
+}
+
+.footer-bottom a:hover {
+  color: var(--color-primary-light);
+}
+
+@media (min-width: 640px) {
+  .footer-bottom {
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: left;
+  }
+}
+
+
+/* ================================================================
+   15. FLOATING WHATSAPP BUTTON (FAB)
+================================================================ */
+.fab-whatsapp {
+  position: fixed;
+  bottom: calc(var(--mob-bar-height) + var(--space-md));
+  right: var(--space-lg);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-whatsapp);
+  color: var(--color-white);
+  box-shadow: 0 4px 16px rgba(37, 211, 102, 0.45);
+  text-decoration: none;
+  transition: transform var(--transition), box-shadow var(--transition),
+              background-color var(--transition);
+}
+
+.fab-whatsapp:hover {
+  transform: scale(1.1);
+  background-color: var(--color-whatsapp-dark);
+  box-shadow: 0 6px 24px rgba(37, 211, 102, 0.55);
+  color: var(--color-white);
+}
+
+.fab-whatsapp__icon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+/* Pulsing ring for attention */
+.fab-whatsapp__pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-whatsapp);
+  animation: pulse-ring 2s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes pulse-ring {
+  0%   { transform: scale(1);   opacity: 0.7; }
+  100% { transform: scale(1.7); opacity: 0;   }
+}
+
+/* On desktop, move FAB above default bottom position */
+@media (min-width: 768px) {
+  .fab-whatsapp {
+    bottom: var(--space-xl);
+    right: var(--space-xl);
+  }
+}
+
+
+/* ================================================================
+   16. STICKY MOBILE BOTTOM ORDER BAR
+   Visible only on mobile (< 768px). Hidden at 768px and above.
+================================================================ */
+.mob-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 150;
+  display: flex;
+  height: var(--mob-bar-height);
+  background-color: var(--color-dark);
+  border-top: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 -4px 16px rgba(0,0,0,0.3);
+}
+
+.mob-bar__btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: rgba(245, 240, 235, 0.65);
+  transition: color var(--transition), background-color var(--transition);
+}
+
+.mob-bar__btn:hover,
+.mob-bar__btn:focus {
+  color: var(--color-white);
+  background-color: rgba(255,255,255,0.05);
+}
+
+/* Primary order button — orange fill */
+.mob-bar__btn--primary {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  flex: 1.5;
+  border-radius: 0;
+}
+
+.mob-bar__btn--primary:hover {
+  background-color: var(--color-primary-dark);
+  color: var(--color-white);
+}
+
+/* Hide bar on desktop */
+@media (min-width: 768px) {
+  .mob-bar { display: none; }
+}
+
+
+/* ================================================================
+   17. SCROLL-REVEAL ANIMATION (opt-in, respects prefers-reduced-motion)
+   Add class="reveal" to any element you want to fade up on scroll.
+   JS not required — uses IntersectionObserver if JS is enabled,
+   otherwise elements remain visible.
+================================================================ */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+
+/* ================================================================
+   18. PRINT STYLES
+   Hide UI chrome when printing the page.
+================================================================ */
+@media print {
+  .site-header,
+  .fab-whatsapp,
+  .mob-bar,
+  .promo-banner,
+  .btn--order,
+  .btn--whatsapp {
+    display: none !important;
+  }
+
+  body {
+    color: #000;
+    background: #fff;
+    padding: 0;
+  }
+}

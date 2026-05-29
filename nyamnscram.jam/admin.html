@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nyam &amp; Scram — Admin</title>
+  <meta name="robots" content="noindex, nofollow"/>
+  <link rel="icon" type="image/jpeg" href="assets/images/logo.jpeg"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary:        '#D4AF37',
+            'primary-dark': '#B8962E',
+            'island-green': '#1a5c1a',
+          },
+          fontFamily: { display: ['Space Grotesk', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Space Grotesk', sans-serif; }
+    .nav-active { background: rgba(212,175,55,0.15); color: #D4AF37; font-weight: 600; }
+    input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+  </style>
+</head>
+<body class="bg-[#0b150c] text-slate-100 min-h-screen">
+
+<!-- ══════════════════════════════════════════════
+     LOGIN SCREEN
+══════════════════════════════════════════════ -->
+<div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
+  <div class="w-full max-w-md">
+    <div class="bg-[#0d1a0e] border border-[#1e3b1e] rounded-2xl p-8">
+      <div class="flex items-center gap-3 mb-8">
+        <img src="assets/images/logo.jpeg" alt="Nyam & Scram" class="h-14 w-14 rounded-full object-cover border-2 border-primary/40 flex-shrink-0"/>
+        <div>
+          <div class="text-white text-xl font-bold">Nyam &amp; Scram</div>
+          <div class="text-primary text-xs font-semibold tracking-widest uppercase">Admin Dashboard</div>
+        </div>
+      </div>
+      <form id="login-form" class="flex flex-col gap-4">
+        <div>
+          <label class="text-slate-400 text-xs mb-1.5 block uppercase tracking-wider">Password</label>
+          <input id="login-password" type="password" required autocomplete="current-password"
+                 class="w-full bg-[#111f12] border border-[#1e3b1e] rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-primary transition-colors"/>
+        </div>
+        <p id="login-error" class="text-red-400 text-sm hidden"></p>
+        <button type="submit" id="login-btn"
+                class="w-full py-3 rounded-xl bg-primary hover:bg-primary-dark text-black font-bold text-sm transition-colors mt-2">
+          Sign In
+        </button>
+      </form>
+    </div>
+    <p class="text-center text-slate-600 text-xs mt-6">Nyam &amp; Scram &copy; 2025 &mdash; Admin only</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     DASHBOARD
+══════════════════════════════════════════════ -->
+<div id="dashboard" class="hidden">
+
+  <!-- Sidebar -->
+  <aside class="fixed top-0 left-0 h-full w-60 bg-[#060d07] border-r border-[#1e3b1e] flex flex-col z-40" style="background:#070f08;">
+    <div class="px-5 py-6 border-b border-[#1e3b1e]">
+      <div class="flex items-center gap-3">
+        <img src="assets/images/logo.jpeg" alt="Nyam & Scram" class="h-10 w-10 rounded-full object-cover border border-primary/40 flex-shrink-0"/>
+        <div class="leading-tight">
+          <div class="text-white font-bold text-sm">Nyam &amp; Scram</div>
+          <div class="text-primary text-[10px] font-bold tracking-widest uppercase">Admin</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="flex-1 px-3 py-4 flex flex-col gap-0.5 overflow-y-auto">
+      <button onclick="showSection('menu')"         data-s="menu"         class="nav-btn nav-active flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm transition-colors w-full">
+        <span class="material-symbols-outlined text-[18px]">restaurant_menu</span> Menu Items
+      </button>
+      <button onclick="showSection('categories')"   data-s="categories"   class="nav-btn text-slate-400 hover:text-white hover:bg-white/5 flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm transition-colors w-full">
+        <span class="material-symbols-outlined text-[18px]">category</span> Categories
+      </button>
+      <button onclick="showSection('specials')"     data-s="specials"     class="nav-btn text-slate-400 hover:text-white hover:bg-white/5 flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm transition-colors w-full">
+        <span class="material-symbols-outlined text-[18px]">star</span> Specials
+      </button>
+      <button onclick="showSection('announcement')" data-s="announcement" class="nav-btn text-slate-400 hover:text-white hover:bg-white/5 flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm transition-colors w-full">
+        <span class="material-symbols-outlined text-[18px]">campaign</span> Announcement
+      </button>
+      <button onclick="showSection('hours')"        data-s="hours"        class="nav-btn text-slate-400 hover:text-white hover:bg-white/5 flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm transition-colors w-full">
+        <span class="material-symbols-outlined text-[18px]">schedule</span> Opening Hours
+      </button>
+      <button onclick="showSection('zones')"        data-s="zones"        class="nav-btn text-slate-400 hover:text-white hover:bg-white/5 flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm transition-colors w-full">
+        <span class="material-symbols-outlined text-[18px]">delivery_dining</span> Delivery Zones
+      </button>
+      <button onclick="showSection('gallery')"      data-s="gallery"      class="nav-btn text-slate-400 hover:text-white hover:bg-white/5 flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm transition-colors w-full">
+        <span class="material-symbols-outlined text-[18px]">photo_library</span> Gallery
+      </button>
+      <button onclick="showSection('settings')"     data-s="settings"     class="nav-btn text-slate-400 hover:text-white hover:bg-white/5 flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm transition-colors w-full">
+        <span class="material-symbols-outlined text-[18px]">settings</span> Settings
+      </button>
+    </nav>
+
+    <div class="px-3 py-4 border-t border-[#1e3b1e]">
+      <p id="admin-email" class="text-slate-600 text-xs px-3 mb-2 truncate"></p>
+      <button onclick="signOut()" class="flex items-center gap-2 px-3 py-2 rounded-xl text-slate-400 hover:text-red-400 hover:bg-red-400/10 text-sm transition-colors w-full">
+        <span class="material-symbols-outlined text-[18px]">logout</span> Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="ml-60 min-h-screen flex flex-col">
+
+    <!-- Top bar -->
+    <div class="sticky top-0 z-30 bg-[#0b150c]/95 backdrop-blur border-b border-[#1e3b1e] px-8 py-4 flex items-center justify-between">
+      <div>
+        <h1 id="page-title"    class="text-xl font-black text-white">Menu Items</h1>
+        <p  id="page-subtitle" class="text-slate-500 text-xs mt-0.5">Add, edit and manage your menu</p>
+      </div>
+      <button id="add-btn" onclick="openAddModal()"
+              class="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-black font-bold text-sm transition-colors">
+        <span class="material-symbols-outlined text-[18px]">add</span>
+        <span id="add-label">Add Item</span>
+      </button>
+    </div>
+
+    <!-- Content -->
+    <div class="flex-1 p-8">
+
+      <!-- ── MENU SECTION ── -->
+      <div id="sec-menu">
+        <div class="bg-[#0d1a0e] rounded-2xl border border-[#1e3b1e] overflow-hidden">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="border-b border-[#1e3b1e] text-slate-500 text-xs uppercase tracking-wider">
+                <th class="px-5 py-4 text-left">Item</th>
+                <th class="px-5 py-4 text-left">Category</th>
+                <th class="px-5 py-4 text-left">Price</th>
+                <th class="px-5 py-4 text-left">Status</th>
+                <th class="px-5 py-4 text-left">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="menu-tbody">
+              <tr><td colspan="5" class="px-5 py-10 text-center text-slate-600">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── CATEGORIES SECTION ── -->
+      <div id="sec-categories" class="hidden">
+        <div id="cats-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- ── SPECIALS SECTION ── -->
+      <div id="sec-specials" class="hidden">
+        <div id="specials-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+      </div>
+
+      <!-- ── ANNOUNCEMENT SECTION ── -->
+      <div id="sec-announcement" class="hidden">
+        <div class="bg-[#0d1a0e] rounded-2xl border border-[#1e3b1e] p-6 max-w-2xl">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h3 class="text-white font-bold">Announcement Bar</h3>
+              <p class="text-slate-500 text-xs mt-0.5">Displays at the very top of your site</p>
+            </div>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <span class="text-slate-400 text-xs">Active</span>
+              <div class="relative">
+                <input type="checkbox" id="ann-active" class="sr-only peer"/>
+                <div class="w-11 h-6 bg-[#1e3b1e] peer-checked:bg-primary rounded-full transition-colors"></div>
+                <div class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform peer-checked:translate-x-5 shadow"></div>
+              </div>
+            </label>
+          </div>
+          <textarea id="ann-text" rows="3"
+                    class="w-full bg-[#111f12] border border-[#1e3b1e] rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-primary resize-none mb-4"
+                    placeholder="e.g. Now Open in Point District! Order via WhatsApp &#x279C;"></textarea>
+          <button onclick="saveAnnouncement()"
+                  class="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-black font-bold text-sm transition-colors">
+            Save
+          </button>
+        </div>
+      </div>
+
+      <!-- ── OPENING HOURS SECTION ── -->
+      <div id="sec-hours" class="hidden">
+        <div class="bg-[#0d1a0e] rounded-2xl border border-[#1e3b1e] p-6 max-w-2xl">
+          <div id="hours-rows" class="flex flex-col gap-3 mb-6"></div>
+          <button onclick="saveHours()"
+                  class="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-black font-bold text-sm transition-colors">
+            Save Hours
+          </button>
+        </div>
+      </div>
+
+      <!-- ── DELIVERY ZONES SECTION ── -->
+      <div id="sec-zones" class="hidden">
+        <div class="bg-[#0d1a0e] rounded-2xl border border-[#1e3b1e] overflow-hidden">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="border-b border-[#1e3b1e] text-slate-500 text-xs uppercase tracking-wider">
+                <th class="px-5 py-4 text-left">Zone</th>
+                <th class="px-5 py-4 text-left">Fee (JMD)</th>
+                <th class="px-5 py-4 text-left">Status</th>
+                <th class="px-5 py-4 text-left">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="zones-tbody">
+              <tr><td colspan="4" class="px-5 py-10 text-center text-slate-600">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── GALLERY SECTION ── -->
+      <div id="sec-gallery" class="hidden">
+        <div class="mb-5">
+          <label class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-black font-bold text-sm cursor-pointer transition-colors">
+            <span class="material-symbols-outlined text-[18px]">upload</span> Upload Images
+            <input type="file" id="gallery-input" accept="image/*" multiple class="hidden" onchange="uploadGallery(this)"/>
+          </label>
+        </div>
+        <div id="gallery-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"></div>
+      </div>
+
+      <!-- ── SETTINGS SECTION ── -->
+      <div id="sec-settings" class="hidden">
+        <div class="bg-[#0d1a0e] rounded-2xl border border-[#1e3b1e] p-6 max-w-xl">
+          <div id="settings-fields" class="flex flex-col gap-4 mb-6"></div>
+          <button onclick="saveSettings()"
+                  class="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-black font-bold text-sm transition-colors">
+            Save Settings
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MODAL
+══════════════════════════════════════════════ -->
+<div id="modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" onclick="closeModal()"></div>
+  <div class="relative bg-[#0d1a0e] border border-[#1e3b1e] rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-[#1e3b1e] sticky top-0 bg-[#0d1a0e] z-10">
+      <h3 id="modal-title" class="text-white font-bold">Add Item</h3>
+      <button onclick="closeModal()" class="text-slate-500 hover:text-white transition-colors">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <div id="modal-body" class="p-6"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TOAST
+══════════════════════════════════════════════ -->
+<div id="toast" class="hidden fixed bottom-6 right-6 z-[999] px-5 py-3 rounded-xl text-white text-sm font-semibold shadow-2xl transition-all"></div>
+
+
+<script>
+// ════════════════════════════════════════════════════════════
+//  CONFIG  —  paste your Supabase project URL and anon key
+// ════════════════════════════════════════════════════════════
+const SUPABASE_URL  = 'https://unljsvyjyajotnchpiqj.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVubGpzdnlqeWFqb3RuY2hwaXFqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQyODEwODAsImV4cCI6MjA4OTg1NzA4MH0.MMGwjLo3zqpsxGLCgjkwYkw82sB-dWDHuvBDC1eqiak';
+
+const ADMIN_EMAIL = 'kabura.n.joan@gmail.com'; // TODO: replace with proper auth at deployment
+
+const { createClient } = supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON);
+
+// ════════════════════════════════════════════════════════════
+//  AUTH
+// ════════════════════════════════════════════════════════════
+// ── Prototype auth — password-only, no Supabase auth required ──
+const ADMIN_PASSWORD = 'nyamNscram2026'; // TODO: replace with Supabase auth at deployment
+
+document.getElementById('login-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const entered = document.getElementById('login-password').value;
+  if (entered === ADMIN_PASSWORD) {
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('dashboard').classList.remove('hidden');
+    document.getElementById('admin-email').textContent = ADMIN_EMAIL;
+    showSection('menu');
+  } else {
+    const errEl = document.getElementById('login-error');
+    errEl.textContent = 'Incorrect password.';
+    errEl.classList.remove('hidden');
+  }
+});
+
+function signOut() {
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('dashboard').classList.add('hidden');
+  document.getElementById('login-password').value = '';
+  document.getElementById('login-error').classList.add('hidden');
+}
+
+// ════════════════════════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════════════════════════
+const META = {
+  menu:         { title: 'Menu Items',      sub: 'Add, edit and manage your menu',        add: 'Add Item',     showAdd: true  },
+  categories:   { title: 'Categories',      sub: 'Organise your menu into sections',      add: 'Add Category', showAdd: true  },
+  specials:     { title: 'Daily Specials',   sub: 'Highlight limited-time deals',          add: 'Add Special',  showAdd: true  },
+  announcement: { title: 'Announcement Bar', sub: 'Message shown at the top of your site',add: '',             showAdd: false },
+  hours:        { title: 'Opening Hours',    sub: 'Set your trading hours per day',        add: '',             showAdd: false },
+  zones:        { title: 'Delivery Zones',   sub: 'Manage areas and delivery fees',        add: 'Add Zone',     showAdd: true  },
+  gallery:      { title: 'Gallery',          sub: 'Photos shown in the gallery strip',     add: '',             showAdd: false },
+  settings:     { title: 'Settings',         sub: 'Site-wide contact and brand details',   add: '',             showAdd: false },
+};
+let currentSection = 'menu';
+let allCategories  = [];
+
+function showSection(name) {
+  document.querySelectorAll('[id^="sec-"]').forEach(el => el.classList.add('hidden'));
+  document.getElementById('sec-' + name).classList.remove('hidden');
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.classList.remove('nav-active');
+    btn.classList.add('text-slate-400', 'hover:text-white', 'hover:bg-white/5');
+  });
+  const active = document.querySelector(`[data-s="${name}"]`);
+  if (active) {
+    active.classList.add('nav-active');
+    active.classList.remove('text-slate-400', 'hover:text-white', 'hover:bg-white/5');
+  }
+
+  const m = META[name];
+  document.getElementById('page-title').textContent    = m.title;
+  document.getElementById('page-subtitle').textContent = m.sub;
+  document.getElementById('add-label').textContent     = m.add;
+  document.getElementById('add-btn').classList.toggle('hidden', !m.showAdd);
+
+  currentSection = name;
+  load(name);
+}
+
+function openAddModal() {
+  const fn = { menu:'openMenuModal', categories:'openCatModal', specials:'openSpecialModal', zones:'openZoneModal' }[currentSection];
+  if (fn && window[fn]) window[fn]();
+}
+
+function load(name) {
+  const map = { menu: loadMenu, categories: loadCats, specials: loadSpecials, announcement: loadAnnouncement, hours: loadHours, zones: loadZones, gallery: loadGallery, settings: loadSettings };
+  if (map[name]) map[name]();
+}
+
+// ════════════════════════════════════════════════════════════
+//  MENU ITEMS
+// ════════════════════════════════════════════════════════════
+async function loadMenu() {
+  const tbody = document.getElementById('menu-tbody');
+  tbody.innerHTML = `<tr><td colspan="5" class="px-5 py-10 text-center text-slate-600">Loading…</td></tr>`;
+
+  const [{ data: cats }, { data: items, error }] = await Promise.all([
+    sb.from('categories').select('*').order('sort_order'),
+    sb.from('menu_items').select('*, categories(name)').order('sort_order'),
+  ]);
+  allCategories = cats || [];
+
+  if (error || !items?.length) {
+    tbody.innerHTML = `<tr><td colspan="5" class="px-5 py-10 text-center text-slate-600">No items yet. Hit "Add Item" to get started!</td></tr>`;
+    return;
+  }
+
+  const spiceLabel = { none:'', mild:'🌶 Mild', medium:'🌶🌶 Medium', hot:'🌶🌶🌶 Hot', extra:'🔥 Extra Hot' };
+
+  tbody.innerHTML = items.map(it => `
+    <tr class="border-b border-[#1e3b1e]/60 hover:bg-white/[0.015] transition-colors">
+      <td class="px-5 py-3">
+        <div class="flex items-center gap-3">
+          ${it.image_url
+            ? `<img src="${it.image_url}" class="w-10 h-10 rounded-lg object-cover flex-shrink-0 border border-[#1e3b1e]"/>`
+            : `<div class="w-10 h-10 rounded-lg bg-[#1e3b1e] flex-shrink-0 flex items-center justify-center text-slate-600"><span class="material-symbols-outlined text-base">image</span></div>`}
+          <div>
+            <p class="text-white font-semibold text-sm">${it.name}</p>
+            <p class="text-slate-600 text-xs mt-0.5 line-clamp-1 max-w-xs">${it.description || ''}</p>
+            ${it.spice_level && it.spice_level !== 'none' ? `<span class="text-[10px] text-orange-400">${spiceLabel[it.spice_level]}</span>` : ''}
+          </div>
+        </div>
+      </td>
+      <td class="px-5 py-3 text-slate-400 text-sm">${it.categories?.name || '—'}</td>
+      <td class="px-5 py-3 font-bold text-sm" style="color:#d4af37">J$${Number(it.price).toLocaleString()}</td>
+      <td class="px-5 py-3">
+        <div class="flex flex-wrap gap-1">
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${it.available ? 'bg-green-900/40 text-green-400' : 'bg-red-900/30 text-red-400'}">
+            ${it.available ? 'Available' : 'Sold Out'}
+          </span>
+          ${it.featured ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-yellow-900/30 text-yellow-400">&#9733; Featured</span>` : ''}
+        </div>
+      </td>
+      <td class="px-5 py-3">
+        <div class="flex gap-1">
+          <button onclick="openMenuModal('${it.id}')" title="Edit"
+                  class="p-1.5 rounded-lg hover:bg-white/10 text-slate-500 hover:text-white transition-colors">
+            <span class="material-symbols-outlined text-[18px]">edit</span>
+          </button>
+          <button onclick="deleteMenuItem('${it.id}')" title="Delete"
+                  class="p-1.5 rounded-lg hover:bg-red-400/10 text-slate-500 hover:text-red-400 transition-colors">
+            <span class="material-symbols-outlined text-[18px]">delete</span>
+          </button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function openMenuModal(id = null) {
+  const { data: cats } = await sb.from('categories').select('*').order('sort_order');
+  allCategories = cats || [];
+
+  let it = { name:'', description:'', price:'', category_id:'', image_url:'', available:true, featured:false, spice_level:'none', sort_order:0 };
+  if (id) {
+    const { data } = await sb.from('menu_items').select('*').eq('id', id).single();
+    if (data) it = data;
+  }
+
+  document.getElementById('modal-title').textContent = id ? 'Edit Menu Item' : 'Add Menu Item';
+  document.getElementById('modal-body').innerHTML = `
+    <form id="menu-form" class="flex flex-col gap-4">
+      <input type="hidden" id="f-id"        value="${id || ''}"/>
+      <input type="hidden" id="f-image-url" value="${it.image_url || ''}"/>
+
+      <div>
+        <label class="field-label">Item Name *</label>
+        <input id="f-name" type="text" value="${escHtml(it.name)}" required
+               class="field-input"/>
+      </div>
+      <div>
+        <label class="field-label">Description</label>
+        <textarea id="f-desc" rows="2" class="field-input resize-none">${escHtml(it.description || '')}</textarea>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="field-label">Price (JMD) *</label>
+          <input id="f-price" type="number" value="${it.price}" required min="0" class="field-input"/>
+        </div>
+        <div>
+          <label class="field-label">Sort Order</label>
+          <input id="f-order" type="number" value="${it.sort_order || 0}" min="0" class="field-input"/>
+        </div>
+      </div>
+      <div>
+        <label class="field-label">Category</label>
+        <select id="f-cat" class="field-input">
+          <option value="">— None —</option>
+          ${allCategories.map(c => `<option value="${c.id}" ${it.category_id === c.id ? 'selected' : ''}>${escHtml(c.name)}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Spice Level</label>
+        <select id="f-spice" class="field-input">
+          <option value="none"   ${it.spice_level==='none'  ?'selected':''}>None</option>
+          <option value="mild"   ${it.spice_level==='mild'  ?'selected':''}>🌶 Mild</option>
+          <option value="medium" ${it.spice_level==='medium'?'selected':''}>🌶🌶 Medium</option>
+          <option value="hot"    ${it.spice_level==='hot'   ?'selected':''}>🌶🌶🌶 Hot</option>
+          <option value="extra"  ${it.spice_level==='extra' ?'selected':''}>🔥 Extra Hot</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Image</label>
+        ${it.image_url ? `<img src="${it.image_url}" class="w-full h-36 object-cover rounded-xl mb-2 border border-[#1e3b1e]"/>` : ''}
+        <input type="file" id="f-image" accept="image/*" class="file-input"/>
+      </div>
+      <div class="flex gap-6">
+        ${toggle('f-available', 'Available',         it.available, 'green')}
+        ${toggle('f-featured',  'Featured / Bestseller', it.featured, 'yellow')}
+      </div>
+      <div class="flex gap-3 pt-2">
+        <button type="submit" class="flex-1 py-3 rounded-xl bg-primary hover:bg-primary-dark text-black font-bold text-sm transition-colors">
+          ${id ? 'Save Changes' : 'Add to Menu'}
+        </button>
+        <button type="button" onclick="closeModal()" class="px-5 py-3 rounded-xl border border-[#1e3b1e] text-slate-400 hover:text-white text-sm transition-colors">Cancel</button>
+      </div>
+    </form>
+  `;
+  applyFieldStyles();
+  document.getElementById('menu-form').addEventListener('submit', saveMenuItem);
+  openModal();
+}
+
+async function saveMenuItem(e) {
+  e.preventDefault();
+  const id     = document.getElementById('f-id').value;
+  const fileEl = document.getElementById('f-image');
+  let   imgUrl = document.getElementById('f-image-url').value;
+
+  if (fileEl.files.length) imgUrl = await uploadFile(fileEl.files[0], 'menu');
+
+  const payload = {
+    name:        document.getElementById('f-name').value,
+    description: document.getElementById('f-desc').value,
+    price:       parseFloat(document.getElementById('f-price').value),
+    category_id: document.getElementById('f-cat').value || null,
+    spice_level: document.getElementById('f-spice').value,
+    image_url:   imgUrl,
+    available:   document.getElementById('f-available').checked,
+    featured:    document.getElementById('f-featured').checked,
+    sort_order:  parseInt(document.getElementById('f-order').value) || 0,
+  };
+
+  const { error } = id
+    ? await sb.from('menu_items').update(payload).eq('id', id)
+    : await sb.from('menu_items').insert(payload);
+
+  if (error) { toast('Error: ' + error.message, 'red'); return; }
+  toast(id ? 'Item updated!' : 'Item added!', 'green');
+  closeModal(); loadMenu();
+}
+
+async function deleteMenuItem(id) {
+  if (!confirm('Delete this menu item? This cannot be undone.')) return;
+  const { error } = await sb.from('menu_items').delete().eq('id', id);
+  if (error) { toast('Error: ' + error.message, 'red'); return; }
+  toast('Item deleted', 'green'); loadMenu();
+}
+
+// ════════════════════════════════════════════════════════════
+//  CATEGORIES
+// ════════════════════════════════════════════════════════════
+async function loadCats() {
+  const { data: cats } = await sb.from('categories').select('*').order('sort_order');
+  const el = document.getElementById('cats-grid');
+  if (!cats?.length) { el.innerHTML = `<p class="text-slate-600">No categories yet.</p>`; return; }
+  el.innerHTML = cats.map(c => `
+    <div class="bg-[#0d1a0e] border border-[#1e3b1e] rounded-2xl p-5 flex items-center justify-between hover:border-[#2d5a2d] transition-colors">
+      <div class="flex items-center gap-3">
+        <div class="w-4 h-4 rounded-full flex-shrink-0" style="background:${c.color}"></div>
+        <span class="text-white font-semibold">${escHtml(c.name)}</span>
+      </div>
+      <div class="flex gap-1">
+        <button onclick="openCatModal('${c.id}')" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-500 hover:text-white transition-colors">
+          <span class="material-symbols-outlined text-[18px]">edit</span>
+        </button>
+        <button onclick="deleteCat('${c.id}')" class="p-1.5 rounded-lg hover:bg-red-400/10 text-slate-500 hover:text-red-400 transition-colors">
+          <span class="material-symbols-outlined text-[18px]">delete</span>
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function openCatModal(id = null) {
+  let c = { name:'', color:'#D4AF37', sort_order:0 };
+  if (id) {
+    const { data } = await sb.from('categories').select('*').eq('id', id).single();
+    if (data) c = data;
+  }
+  document.getElementById('modal-title').textContent = id ? 'Edit Category' : 'Add Category';
+  document.getElementById('modal-body').innerHTML = `
+    <form id="cat-form" class="flex flex-col gap-4">
+      <input type="hidden" id="c-id" value="${id || ''}"/>
+      <div>
+        <label class="field-label">Name *</label>
+        <input id="c-name" type="text" value="${escHtml(c.name)}" required class="field-input"/>
+      </div>
+      <div>
+        <label class="field-label">Colour</label>
+        <input id="c-color" type="color" value="${c.color}" class="w-14 h-10 rounded-lg border-0 bg-transparent cursor-pointer"/>
+      </div>
+      <div>
+        <label class="field-label">Sort Order</label>
+        <input id="c-order" type="number" value="${c.sort_order}" min="0" class="field-input"/>
+      </div>
+      <div class="flex gap-3 pt-2">
+        <button type="submit" class="flex-1 py-3 rounded-xl bg-primary hover:bg-primary-dark text-black font-bold text-sm transition-colors">${id ? 'Save' : 'Add Category'}</button>
+        <button type="button" onclick="closeModal()" class="px-5 py-3 rounded-xl border border-[#1e3b1e] text-slate-400 hover:text-white text-sm transition-colors">Cancel</button>
+      </div>
+    </form>
+  `;
+  applyFieldStyles();
+  document.getElementById('cat-form').addEventListener('submit', saveCat);
+  openModal();
+}
+
+async function saveCat(e) {
+  e.preventDefault();
+  const id = document.getElementById('c-id').value;
+  const payload = {
+    name:       document.getElementById('c-name').value,
+    color:      document.getElementById('c-color').value,
+    sort_order: parseInt(document.getElementById('c-order').value) || 0,
+  };
+  const { error } = id
+    ? await sb.from('categories').update(payload).eq('id', id)
+    : await sb.from('categories').insert(payload);
+  if (error) { toast('Error: ' + error.message, 'red'); return; }
+  toast(id ? 'Category updated!' : 'Category added!', 'green');
+  closeModal(); loadCats();
+}
+
+async function deleteCat(id) {
+  if (!confirm('Delete this category? Items in it will become uncategorised.')) return;
+  const { error } = await sb.from('categories').delete().eq('id', id);
+  if (error) { toast('Error: ' + error.message, 'red'); return; }
+  toast('Category deleted', 'green'); loadCats();
+}
+
+// ════════════════════════════════════════════════════════════
+//  SPECIALS
+// ════════════════════════════════════════════════════════════
+async function loadSpecials() {
+  const { data } = await sb.from('specials').select('*').order('created_at', { ascending: false });
+  const el = document.getElementById('specials-grid');
+  if (!data?.length) { el.innerHTML = `<p class="text-slate-600 col-span-full">No specials yet.</p>`; return; }
+  el.innerHTML = data.map(s => `
+    <div class="bg-[#0d1a0e] border border-[#1e3b1e] rounded-2xl overflow-hidden hover:border-[#2d5a2d] transition-colors">
+      ${s.image_url
+        ? `<img src="${s.image_url}" class="w-full h-40 object-cover"/>`
+        : `<div class="w-full h-40 bg-[#111f12] flex items-center justify-center text-3xl">&#11088;</div>`}
+      <div class="p-4">
+        <div class="flex items-start justify-between gap-2 mb-1">
+          <h4 class="text-white font-bold text-sm">${escHtml(s.title)}</h4>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold flex-shrink-0 ${s.active ? 'bg-green-900/40 text-green-400' : 'bg-slate-800 text-slate-500'}">${s.active ? 'Active' : 'Off'}</span>
+        </div>
+        ${s.description ? `<p class="text-slate-500 text-xs mb-2">${escHtml(s.description)}</p>` : ''}
+        ${s.price ? `<p class="font-bold text-sm mb-2" style="color:#d4af37">J$${Number(s.price).toLocaleString()}</p>` : ''}
+        ${s.end_date ? `<p class="text-slate-600 text-xs mb-3">Until ${s.end_date}</p>` : ''}
+        <div class="flex gap-2">
+          <button onclick="openSpecialModal('${s.id}')" class="flex-1 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold transition-colors">Edit</button>
+          <button onclick="deleteSpecial('${s.id}')" class="py-1.5 px-3 rounded-lg hover:bg-red-400/10 text-slate-500 hover:text-red-400 text-xs transition-colors">Delete</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function openSpecialModal(id = null) {
+  let s = { title:'', description:'', price:'', image_url:'', active:true, start_date:'', end_date:'' };
+  if (id) {
+    const { data } = await sb.from('specials').select('*').eq('id', id).single();
+    if (data) s = data;
+  }
+  document.getElementById('modal-title').textContent = id ? 'Edit Special' : 'Add Special';
+  document.getElementById('modal-body').innerHTML = `
+    <form id="special-form" class="flex flex-col gap-4">
+      <input type="hidden" id="s-id"        value="${id || ''}"/>
+      <input type="hidden" id="s-image-url" value="${s.image_url || ''}"/>
+      <div>
+        <label class="field-label">Title *</label>
+        <input id="s-title" type="text" value="${escHtml(s.title)}" required class="field-input"/>
+      </div>
+      <div>
+        <label class="field-label">Description</label>
+        <textarea id="s-desc" rows="2" class="field-input resize-none">${escHtml(s.description || '')}</textarea>
+      </div>
+      <div>
+        <label class="field-label">Price (JMD)</label>
+        <input id="s-price" type="number" value="${s.price || ''}" min="0" class="field-input"/>
+      </div>
+      <div>
+        <label class="field-label">Image</label>
+        ${s.image_url ? `<img src="${s.image_url}" class="w-full h-32 object-cover rounded-xl mb-2 border border-[#1e3b1e]"/>` : ''}
+        <input type="file" id="s-image" accept="image/*" class="file-input"/>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="field-label">Start Date</label>
+          <input id="s-start" type="date" value="${s.start_date || ''}" class="field-input"/>
+        </div>
+        <div>
+          <label class="field-label">End Date</label>
+          <input id="s-end" type="date" value="${s.end_date || ''}" class="field-input"/>
+        </div>
+      </div>
+      ${toggle('s-active', 'Active — show on site', s.active, 'green')}
+      <div class="flex gap-3 pt-2">
+        <button type="submit" class="flex-1 py-3 rounded-xl bg-primary hover:bg-primary-dark text-black font-bold text-sm transition-colors">${id ? 'Save' : 'Add Special'}</button>
+        <button type="button" onclick="closeModal()" class="px-5 py-3 rounded-xl border border-[#1e3b1e] text-slate-400 hover:text-white text-sm transition-colors">Cancel</button>
+      </div>
+    </form>
+  `;
+  applyFieldStyles();
+  document.getElementById('special-form').addEventListener('submit', saveSpecial);
+  openModal();
+}
+
+async function saveSpecial(e) {
+  e.preventDefault();
+  const id     = document.getElementById('s-id').value;
+  const fileEl = document.getElementById('s-image');
+  let   imgUrl = document.getElementById('s-image-url').value;
+
+  if (fileEl.files.length) imgUrl = await uploadFile(fileEl.files[0], 'specials');
+
+  const payload = {
+    title:       document.getElementById('s-title').value,
+    description: document.getElementById('s-desc').value,
+    price:       parseFloat(document.getElementById('s-price').value) || null,
+    image_url:   imgUrl,
+    active:      document.getElementById('s-active').checked,
+    start_date:  document.getElementById('s-start').value || null,
+    end_date:    document.getElementById('s-end').value   || null,
+  };
+
+  const { error } = id
+    ? await sb.from('specials').update(payload).eq('id', id)
+    : await sb.from('specials').insert(payload);
+  if (error) { toast('Error: ' + error.message, 'red'); return; }
+  toast(id ? 'Special updated!' : 'Special added!', 'green');
+  closeModal(); loadSpecials();
+}
+
+async function deleteSpecial(id) {
+  if (!confirm('Delete this special?')) return;
+  await sb.from('specials').delete().eq('id', id);
+  toast('Special deleted', 'green'); loadSpecials();
+}
+
+// ════════════════════════════════════════════════════════════
+//  ANNOUNCEMENT
+// ════════════════════════════════════════════════════════════
+async function loadAnnouncement() {
+  const { data } = await sb.from('announcement').select('*').limit(1).maybeSingle();
+  if (data) {
+    document.getElementById('ann-text').value   = data.text || '';
+    document.getElementById('ann-active').checked = data.active;
+  }
+}
+
+async function saveAnnouncement() {
+  const text   = document.getElementById('ann-text').value;
+  const active = document.getElementById('ann-active').checked;
+  const { data: ex } = await sb.from('announcement').select('id').limit(1).maybeSingle();
+  const { error } = ex
+    ? await sb.from('announcement').update({ text, active, updated_at: new Date() }).eq('id', ex.id)
+    : await sb.from('announcement').insert({ text, active });
+  if (error) { toast('Error: ' + error.message, 'red'); return; }
+  toast('Announcement saved!', 'green');
+}
+
+// ════════════════════════════════════════════════════════════
+//  OPENING HOURS
+// ════════════════════════════════════════════════════════════
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+
+async function loadHours() {
+  const { data } = await sb.from('opening_hours').select('*').order('day_order');
+  const el = document.getElementById('hours-rows');
+  el.innerHTML = DAYS.map((day, i) => {
+    const r = data?.find(d => d.day === day) || { open_time:'11:00', close_time:'22:00', closed: false };
+    return `
+      <div class="flex flex-wrap items-center gap-4 p-4 bg-[#111f12] rounded-xl border border-[#1e3b1e]">
+        <span class="text-white font-medium w-28 flex-shrink-0 text-sm">${day}</span>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <div class="relative">
+            <input type="checkbox" id="c-${day}" ${r.closed?'checked':''} class="sr-only peer" onchange="toggleClosed('${day}')"/>
+            <div class="w-9 h-5 bg-[#1e3b1e] peer-checked:bg-red-500 rounded-full transition-colors"></div>
+            <div class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-4 shadow"></div>
+          </div>
+          <span class="text-slate-500 text-xs">Closed</span>
+        </label>
+        <div id="t-${day}" class="flex items-center gap-2" style="${r.closed?'opacity:.3;pointer-events:none':''}">
+          <input type="time" id="o-${day}" value="${r.open_time||'11:00'}" class="bg-[#0d1a0e] border border-[#1e3b1e] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-primary"/>
+          <span class="text-slate-600 text-xs">to</span>
+          <input type="time" id="cl-${day}" value="${r.close_time||'22:00'}" class="bg-[#0d1a0e] border border-[#1e3b1e] rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-primary"/>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleClosed(day) {
+  const closed = document.getElementById(`c-${day}`).checked;
+  const wrap   = document.getElementById(`t-${day}`);
+  wrap.style.opacity       = closed ? '0.3' : '1';
+  wrap.style.pointerEvents = closed ? 'none' : '';
+}
+
+async function saveHours() {
+  for (let i = 0; i < DAYS.length; i++) {
+    const day    = DAYS[i];
+    const closed = document.getElementById(`c-${day}`)?.checked;
+    const open   = document.getElementById(`o-${day}`)?.value;
+    const close  = document.getElementById(`cl-${day}`)?.value;
+    const { data: ex } = await sb.from('opening_hours').select('id').eq('day', day).maybeSingle();
+    const payload = { day, day_order: i, open_time: open, close_time: close, closed };
+    if (ex) await sb.from('opening_hours').update(payload).eq('id', ex.id);
+    else    await sb.from('opening_hours').insert(payload);
+  }
+  toast('Hours saved!', 'green');
+}
+
+// ════════════════════════════════════════════════════════════
+//  DELIVERY ZONES
+// ════════════════════════════════════════════════════════════
+async function loadZones() {
+  const { data } = await sb.from('delivery_zones').select('*').order('sort_order');
+  const tbody = document.getElementById('zones-tbody');
+  if (!data?.length) { tbody.innerHTML = `<tr><td colspan="4" class="px-5 py-10 text-center text-slate-600">No zones yet.</td></tr>`; return; }
+  tbody.innerHTML = data.map(z => `
+    <tr class="border-b border-[#1e3b1e]/60 hover:bg-white/[0.015] transition-colors">
+      <td class="px-5 py-3 text-white font-medium text-sm">${escHtml(z.name)}</td>
+      <td class="px-5 py-3 font-bold text-sm" style="color:#d4af37">J$${Number(z.fee).toLocaleString()}</td>
+      <td class="px-5 py-3">
+        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${z.active ? 'bg-green-900/40 text-green-400' : 'bg-slate-800 text-slate-500'}">${z.active ? 'Active' : 'Inactive'}</span>
+      </td>
+      <td class="px-5 py-3">
+        <div class="flex gap-1">
+          <button onclick="openZoneModal('${z.id}')" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-500 hover:text-white transition-colors">
+            <span class="material-symbols-outlined text-[18px]">edit</span>
+          </button>
+          <button onclick="deleteZone('${z.id}')" class="p-1.5 rounded-lg hover:bg-red-400/10 text-slate-500 hover:text-red-400 transition-colors">
+            <span class="material-symbols-outlined text-[18px]">delete</span>
+          </button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function openZoneModal(id = null) {
+  let z = { name:'', fee:'', active:true };
+  if (id) {
+    const { data } = await sb.from('delivery_zones').select('*').eq('id', id).single();
+    if (data) z = data;
+  }
+  document.getElementById('modal-title').textContent = id ? 'Edit Zone' : 'Add Delivery Zone';
+  document.getElementById('modal-body').innerHTML = `
+    <form id="zone-form" class="flex flex-col gap-4">
+      <input type="hidden" id="z-id" value="${id || ''}"/>
+      <div>
+        <label class="field-label">Zone Name *</label>
+        <input id="z-name" type="text" value="${escHtml(z.name)}" required class="field-input"/>
+      </div>
+      <div>
+        <label class="field-label">Delivery Fee (JMD) *</label>
+        <input id="z-fee" type="number" value="${z.fee}" required min="0" class="field-input"/>
+      </div>
+      ${toggle('z-active', 'Active', z.active, 'green')}
+      <div class="flex gap-3 pt-2">
+        <button type="submit" class="flex-1 py-3 rounded-xl bg-primary hover:bg-primary-dark text-black font-bold text-sm transition-colors">${id ? 'Save' : 'Add Zone'}</button>
+        <button type="button" onclick="closeModal()" class="px-5 py-3 rounded-xl border border-[#1e3b1e] text-slate-400 hover:text-white text-sm transition-colors">Cancel</button>
+      </div>
+    </form>
+  `;
+  applyFieldStyles();
+  document.getElementById('zone-form').addEventListener('submit', saveZone);
+  openModal();
+}
+
+async function saveZone(e) {
+  e.preventDefault();
+  const id = document.getElementById('z-id').value;
+  const payload = {
+    name:   document.getElementById('z-name').value,
+    fee:    parseFloat(document.getElementById('z-fee').value),
+    active: document.getElementById('z-active').checked,
+  };
+  const { error } = id
+    ? await sb.from('delivery_zones').update(payload).eq('id', id)
+    : await sb.from('delivery_zones').insert(payload);
+  if (error) { toast('Error: ' + error.message, 'red'); return; }
+  toast(id ? 'Zone updated!' : 'Zone added!', 'green');
+  closeModal(); loadZones();
+}
+
+async function deleteZone(id) {
+  if (!confirm('Delete this zone?')) return;
+  await sb.from('delivery_zones').delete().eq('id', id);
+  toast('Zone deleted', 'green'); loadZones();
+}
+
+// ════════════════════════════════════════════════════════════
+//  GALLERY
+// ════════════════════════════════════════════════════════════
+async function loadGallery() {
+  const { data } = await sb.from('gallery').select('*').order('sort_order');
+  const el = document.getElementById('gallery-grid');
+  if (!data?.length) { el.innerHTML = `<p class="text-slate-600 col-span-full">No images yet. Upload some!</p>`; return; }
+  el.innerHTML = data.map(img => `
+    <div class="relative group aspect-square rounded-xl overflow-hidden border border-[#1e3b1e]">
+      <img src="${img.image_url}" class="w-full h-full object-cover" loading="lazy"/>
+      <div class="absolute inset-0 bg-black/0 group-hover:bg-black/60 transition-colors flex items-center justify-center">
+        <button onclick="deleteGalleryImage('${img.id}', '${img.image_url}')"
+                class="opacity-0 group-hover:opacity-100 p-2.5 rounded-full bg-red-500 hover:bg-red-600 text-white transition-all">
+          <span class="material-symbols-outlined text-[18px]">delete</span>
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function uploadGallery(input) {
+  const files = Array.from(input.files);
+  toast(`Uploading ${files.length} image${files.length > 1 ? 's' : ''}…`, 'green');
+  for (const file of files) {
+    const url = await uploadFile(file, 'gallery');
+    if (url) await sb.from('gallery').insert({ image_url: url, sort_order: Date.now() });
+  }
+  toast('Upload complete!', 'green');
+  input.value = '';
+  loadGallery();
+}
+
+async function deleteGalleryImage(id, url) {
+  if (!confirm('Remove this image?')) return;
+  await sb.from('gallery').delete().eq('id', id);
+  const path = url.split('/object/public/media/')[1];
+  if (path) await sb.storage.from('media').remove([decodeURIComponent(path)]);
+  toast('Image removed', 'green'); loadGallery();
+}
+
+// ════════════════════════════════════════════════════════════
+//  SETTINGS
+// ════════════════════════════════════════════════════════════
+const SETTING_KEYS = [
+  { key:'phone_primary',   label:'Primary Phone',    ph:'876-346-4161' },
+  { key:'phone_secondary', label:'Secondary Phone',  ph:'876-385-1984' },
+  { key:'whatsapp_number', label:'WhatsApp Number',  ph:'18763851984'  },
+  { key:'email',           label:'Email Address',    ph:'jack@myjackofalltrades.us' },
+  { key:'address',         label:'Address',          ph:'Point District, Jamaica' },
+  { key:'instagram',       label:'Instagram Handle', ph:'@nyamandscram' },
+  { key:'facebook_url',    label:'Facebook URL',     ph:'https://facebook.com/...' },
+];
+
+async function loadSettings() {
+  const { data } = await sb.from('settings').select('*');
+  const map = Object.fromEntries((data || []).map(r => [r.key, r.value]));
+  document.getElementById('settings-fields').innerHTML = SETTING_KEYS.map(s => `
+    <div>
+      <label class="field-label">${s.label}</label>
+      <input id="set-${s.key}" type="text" value="${escHtml(map[s.key] || '')}" placeholder="${s.ph}" class="field-input"/>
+    </div>
+  `).join('');
+  applyFieldStyles();
+}
+
+async function saveSettings() {
+  for (const s of SETTING_KEYS) {
+    const value = document.getElementById(`set-${s.key}`)?.value || '';
+    await sb.from('settings').upsert({ key: s.key, value, updated_at: new Date() }, { onConflict: 'key' });
+  }
+  toast('Settings saved!', 'green');
+}
+
+// ════════════════════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════════════════════
+async function uploadFile(file, folder) {
+  const ext  = file.name.split('.').pop();
+  const path = `${folder}/${Date.now()}.${ext}`;
+  const { error } = await sb.storage.from('media').upload(path, file, { upsert: true });
+  if (error) { toast('Upload failed: ' + error.message, 'red'); return ''; }
+  return sb.storage.from('media').getPublicUrl(path).data.publicUrl;
+}
+
+function toggle(id, label, checked, color) {
+  const colors = { green:'peer-checked:bg-green-500', yellow:'peer-checked:bg-yellow-500', red:'peer-checked:bg-red-500' };
+  return `
+    <label class="flex items-center gap-3 cursor-pointer">
+      <div class="relative">
+        <input type="checkbox" id="${id}" ${checked?'checked':''} class="sr-only peer"/>
+        <div class="w-10 h-5 bg-[#1e3b1e] ${colors[color]||colors.green} rounded-full transition-colors"></div>
+        <div class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-5 shadow"></div>
+      </div>
+      <span class="text-slate-300 text-sm">${label}</span>
+    </label>
+  `;
+}
+
+function applyFieldStyles() {
+  document.querySelectorAll('.field-label').forEach(el => {
+    el.className = 'text-slate-400 text-xs mb-1.5 block uppercase tracking-wider';
+  });
+  document.querySelectorAll('.field-input').forEach(el => {
+    el.className += ' w-full bg-[#111f12] border border-[#1e3b1e] rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-primary transition-colors';
+  });
+  document.querySelectorAll('.file-input').forEach(el => {
+    el.className = 'w-full bg-[#111f12] border border-[#1e3b1e] rounded-xl px-4 py-3 text-slate-500 text-sm cursor-pointer file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-primary file:text-black file:text-xs file:font-bold';
+  });
+}
+
+function escHtml(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function openModal()  { document.getElementById('modal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
+function closeModal() { document.getElementById('modal').classList.add('hidden');    document.body.style.overflow = ''; }
+
+function toast(msg, color = 'green') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `fixed bottom-6 right-6 z-[999] px-5 py-3 rounded-xl text-white text-sm font-semibold shadow-2xl ${color === 'green' ? 'bg-green-600' : 'bg-red-600'}`;
+  el.classList.remove('hidden');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.add('hidden'), 3000);
+}
+</script>
+</body>
+</html>

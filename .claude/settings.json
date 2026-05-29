@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p api/src/routes web)",
+      "Bash(cp nyamnscram.jam/index.html web/index.html)",
+      "Bash(cp nyamnscram.jam/admin.html web/admin.html)",
+      "Bash(cp -r nyamnscram.jam/assets web/assets)",
+      "Bash(rm -f web/assets.zip)",
+      "Bash(node --check src/routes/public.js)",
+      "Bash(pg_lsclusters)",
+      "Bash(pg_isready)",
+      "Bash(echo \"pg running? $\\(pg_isready 2>/dev/null || echo no\\)\")",
+      "Bash(npm -v)",
+      "Bash(npm install *)",
+      "Bash(cp /tmp/ns_test.mjs ./_smoke.mjs)",
+      "Bash(timeout 30 node ./_smoke.mjs)",
+      "Bash(cd /mnt/ssd2/Documents/Projects/nyamnscram/api *)",
+      "Bash(grep -q 'id=\"__TRACKED_VAR__\"' index.html)",
+      "Bash(grep -q 'function __TRACKED_VAR__' index.html)",
+      "Bash(grep -c 'function __TRACKED_VAR__' index.html)",
+      "Bash(gh --version)",
+      "Bash(gh auth *)",
+      "Bash(git --version)",
+      "Bash(git -C /mnt/ssd2/Documents/Projects/nyamnscram rev-parse --is-inside-work-tree)",
+      "Bash(git init *)",
+      "Bash(git add *)",
+      "Bash(git diff *)",
+      "Bash(xargs -0 du -ch)",
+      "Bash(git rm *)",
+      "Bash(git branch *)"
+    ],
+    "additionalDirectories": [
+      "/tmp"
+    ]
+  }
+}

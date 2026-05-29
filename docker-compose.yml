@@ -1,0 +1,46 @@
+# ============================================================
+#  Nyam & Scram — full stack (website + API + Postgres)
+#  Deploy on Dokploy as a "Compose" application.
+# ============================================================
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-nyam}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nyam}
+      POSTGRES_DB: ${POSTGRES_DB:-nyamnscram}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nyam} -d ${POSTGRES_DB:-nyamnscram}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-nyam}:${POSTGRES_PASSWORD:-nyam}@db:5432/${POSTGRES_DB:-nyamnscram}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-nyamNscram2026}
+      JWT_SECRET: ${JWT_SECRET:-please-change-me}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      UPLOAD_DIR: /app/uploads
+      PORT: 3000
+    volumes:
+      - uploads:/app/uploads
+    ports:
+      # Dokploy maps your domain to this container port.
+      # Locally you can reach the site at http://localhost:3000
+      - "3000:3000"
+
+volumes:
+  pgdata:
+  uploads:
